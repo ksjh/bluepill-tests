@@ -1,0 +1,7 @@
+*.o
+*.elf
+*.bin
+*.hex
+test_identify
+commit.txt
+__pycache__/
