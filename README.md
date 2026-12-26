@@ -40,7 +40,8 @@ firmware, for example `== bluepill-id == c8d12b0`. Please include it when you re
 result. `-dirty` means that the firmware was built from changed files.
 
 To build it yourself: `make -C bluepill-id` or `make -C bluepill-speed`. This needs
-`arm-none-eabi-gcc`.
+`arm-none-eabi-gcc`. The measurements were made with version 13.2; another version gives
+slightly different CoreMark results.
 
 ## Findings so far
 

@@ -6,6 +6,7 @@ The simulated clock does not follow the executed instructions: every read of the
 cycle counter lets some time pass. So the logic is tested, not the performance.
 """
 import struct
+import subprocess
 import sys
 import zlib
 from unicorn import (UC_ARCH_ARM, UC_HOOK_CODE, UC_HOOK_MEM_READ,
@@ -15,6 +16,17 @@ from unicorn.arm_const import (UC_ARM_REG_PC, UC_ARM_REG_SP, UC_CPU_ARM_CORTEX_M
 SWEEP = open("bluepill-speed.bin", "rb").read()
 LONGRUN = open("bluepill-longrun.bin", "rb").read()
 FLASHTEST = open("bluepill-flash.bin", "rb").read()
+
+
+def find_seeds(elf):
+    """Addresses of an input value of both CoreMark copies."""
+    symbols = subprocess.check_output(["arm-none-eabi-nm", elf], text=True)
+    return [int(line.split()[0], 16) for line in symbols.splitlines()
+            if line.endswith("_seed3_volatile")]
+
+
+SEEDS = {SWEEP: find_seeds("bluepill-speed.elf"),
+         LONGRUN: find_seeds("bluepill-longrun.elf")}
 FLASH, RAM, ROM, X_ROM = 0x08000000, 0x20000000, 0x1FFFF000, 0x1FFFD000
 CLOCK_ROUTINE = X_ROM + 0x100
 MARK = 0x40030000
@@ -49,7 +61,7 @@ class Chip:
 
     def __init__(self, behave, is_2514=False, pll_factor=None, real_wait_states=2,
                  image=SWEEP, has_adc=True):
-        self.has_adc = has_adc
+        self.has_adc, self.image = has_adc, image
         self.behave, self.pll_factor = behave, pll_factor
         self.is_2514 = is_2514
         self.real_wait_states = 0 if is_2514 else real_wait_states
@@ -98,14 +110,9 @@ class Chip:
         if self.problem in ("hang", "fault"):
             raise Reset(self.problem)
         if self.problem == "corrupt":
-            # One wrong bit in the CoreMark data, which fills 2000 bytes of
-            # stack. With less stack in use, CoreMark is not running.
-            sp = self.uc.reg_read(UC_ARM_REG_SP)
-            if RAM + 0x5000 - sp > 2000:
-                # Offset 1500 is input data. Some other bits have no effect.
-                address = sp + 1500
-                byte = self.uc.mem_read(address, 1)[0]
-                self.uc.mem_write(address, bytes([byte ^ 1]))
+            # One wrong bit in the input data of CoreMark: 0x67 instead of 0x66.
+            for address in SEEDS[self.image]:
+                self.uc.mem_write(address, struct.pack("<I", 0x67))
 
     def read(self, uc, access, address, size, value, _):
         value = self.regs.get(address, 0)

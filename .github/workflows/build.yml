@@ -9,7 +9,9 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # Its compiler, 13.2, built the firmware for all measurements so far. Another
+    # version would change the CoreMark results.
+    runs-on: ubuntu-24.04
     steps:
     - uses: actions/checkout@v7
 
