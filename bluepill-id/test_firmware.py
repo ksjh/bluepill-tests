@@ -193,7 +193,7 @@ def test_hil():
                             line), line
 
     check("HIL: only crystal mode works", run_hil(None, steady(10e6)),
-          "CHECK;hse;PASS;crystal", "INFO;hse_bypass;not started", "STATUS: OK")
+          "CHECK;hse;UNCLEAR;crystal", "INFO;hse_bypass;not started", "STATUS: OK")
     check("HIL: the board's own crystal wins", run_hil(None, steady(8e6)),
           "CHECK;hse;FAIL;none", "min_khz=79", "STATUS: ERRORS")
     check("HIL: no clock at all", run_hil(None, None), "CHECK;hse;FAIL;none",

@@ -641,7 +641,11 @@ static void report_hil(const struct readings *r, const struct checks *c,
   struct hse_reading crystal;
   measure_hse(HSE_BYPASS, &bypass);
   measure_hse(HSE_CRYSTAL, &crystal);
-  const bool is_clock_ok = is_hse_ok(&bypass) || is_hse_ok(&crystal);
+  // Crystal mode alone is no proof of a good clock: the signal is too weak for
+  // bypass, and this measurement does not notice single lost cycles.
+  const enum result clock_result = is_hse_ok(&bypass)    ? PASS
+                                   : is_hse_ok(&crystal) ? UNCLEAR
+                                                         : FAIL;
 
   put_text("\r\nBEGIN;bluepill-id;" COMMIT "\r\n");
   put_check("cpuid", c->core);
@@ -665,7 +669,7 @@ static void report_hil(const struct readings *r, const struct checks *c,
   put_check("idcode", c->idcode);
   put_hex_value(r->idcode);
   put_line_end();
-  put_check("hse", is_clock_ok ? PASS : FAIL);
+  put_check("hse", clock_result);
   put_text(is_hse_ok(&bypass)    ? "bypass"
            : is_hse_ok(&crystal) ? "crystal"
                                  : "none");
@@ -695,7 +699,7 @@ static void report_hil(const struct readings *r, const struct checks *c,
     put_text(clone_hint(r));
     put_line_end();
   }
-  put_text(verdict != FAKE && is_clock_ok ? "STATUS: OK\r\n"
+  put_text(verdict != FAKE && clock_result != FAIL ? "STATUS: OK\r\n"
                                           : "STATUS: ERRORS\r\n");
 }
 

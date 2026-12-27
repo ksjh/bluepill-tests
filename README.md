@@ -46,7 +46,7 @@ slightly different CoreMark results.
 
 ## Findings so far
 
-| Board, one of each | bluepill-id | Flash, 2 wait states | Flash, 3 wait states |
+| Board | bluepill-id | Flash, 2 wait states | Flash, 3 wait states |
 |---|---|---|---|
 | Older Blue Pill, STM32F103C8T6 | passes all checks | 104 MHz with CoreMark, stricter test not done | 120 MHz with CoreMark, stricter test not done |
 | Eastardyn, new | passes all checks | 96 MHz, wrong reads at 104 MHz | 120 MHz |
@@ -55,16 +55,15 @@ slightly different CoreMark results.
 These are the highest clocks without errors. The next boards of the same name may carry
 other chips, so check your own.
 
-- **3 flash wait states work on both boards that pass the checks.** ST lists the setting as reserved.
+- **3 flash wait states work on the two boards tested with an apparently genuine chip.** ST lists the setting as reserved.
 - **CoreMark misses flash errors.** At 104 MHz with 2 wait states, erased flash was read
   wrongly on the Eastardyn, although CoreMark passed.
-- **The boot ROM checksum does not prove a genuine chip.** Three chips that appear
-  genuine have three different ones.
-- **An external 10 MHz clock belongs on OSC_IN.** Connected to OSC_OUT, behind the board's
-  crystal, too little of it arrived: see [bluepill-id](bluepill-id/README.md).
+- **The boot ROM checksum does not prove a genuine chip.** Two Eastardyn boards
+  whose chips carry the same lot code have different ones.
 - **The HZWDONE board ran at 256 MHz for 20 h** without errors in the flash and RAM tests.
 
 Details are in the README of each directory. Open questions: [notes/status.md](notes/status.md).
+For GPSDOs and similar: [feeding an external 10 MHz clock](notes/external-10mhz.md).
 
 ## Report your board
 

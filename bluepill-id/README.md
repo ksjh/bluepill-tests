@@ -71,9 +71,9 @@ CHECK;flash_kib;PASS;128
 CHECK;ram_kib;PASS;20
 CHECK;no_cortex_m4;PASS;dsp=no,fpu=no
 CHECK;idcode;PASS;0x00000000
-CHECK;hse;PASS;crystal
-INFO;hse_bypass;not started
-INFO;hse_crystal;start_us=850,min_khz=9998,max_khz=10003
+CHECK;hse;PASS;bypass
+INFO;hse_bypass;start_us=145,min_khz=9971,max_khz=9973
+INFO;hse_crystal;start_us=145,min_khz=9972,max_khz=9974
 INFO;debugger;off
 INFO;uid;0123456789ABCDEF01234567
 INFO;boot_rom_crc;0x7B399735
@@ -82,7 +82,7 @@ INFO;verdict;GENUINE
 STATUS: OK
 ```
 
-(The clock values and the uid are made up.)
+(A real report, only the uid is made up.)
 
 - **`CHECK;<name>;<result>;<value>`**: the result is `PASS`, `FAIL` or `UNCLEAR`.
 - **`INFO;<name>;<value>`**: measured, but not judged. New names may be added.
@@ -102,37 +102,36 @@ Recommended order for a test bench, so that the ST-LINK has no influence:
 4. Require `PASS` for every check. `idcode` still `UNCLEAR` means that the ST-LINK was not
    isolated, or that the chip is a good clone.
 
-`hse` passes if 10 MHz arrive in at least one mode, and shows which one. The limits are
-9 and 11 MHz, for each of ten measurements of 50 ms:
+`hse` shows the mode in which 10 MHz arrive. The limits are 9 and 11 MHz, for each of ten
+measurements of 50 ms:
 
-| hse_bypass | hse_crystal | Meaning |
-|---|---|---|
-| 10 MHz | any | The signal at OSC_IN is strong enough |
-| not started | 10 MHz | The signal is weak, but the crystal oscillator follows it |
-| not started | 8 MHz | The board's own crystal runs, the 10 MHz do not get through |
-| not started | not started | Nothing arrives, or the crystal is not connected |
-| min and max differ clearly, or 0 | | The clock drops out: loose contact or too little signal |
+| hse_bypass | hse_crystal | Result | Meaning |
+|---|---|---|---|
+| 10 MHz | any | `PASS;bypass` | The signal at OSC_IN is strong enough |
+| not started | 10 MHz | `UNCLEAR;crystal` | The signal is weak, but the crystal oscillator follows it |
+| not started | 8 MHz | `FAIL;none` | The board's own crystal runs, the 10 MHz do not get through |
+| not started | not started | `FAIL;none` | Nothing arrives, or the crystal is not connected |
+| min and max differ clearly, or 0 | the same | `FAIL;none` | The clock drops out: loose contact or too little signal |
 
-**Example from a GPSDO:** its 10 MHz were connected to OSC_OUT, on the far side of the
-board's 8 MHz crystal. An oscilloscope showed only a very small swing. Bypass mode never
-started, and in crystal mode the clock lost ticks. With the wire moved to OSC_IN, bypass
-mode runs reliably.
+If only crystal mode works, the result is `UNCLEAR`, because a steady frequency there does
+not prove a good clock. Background and measurements: [notes/external-10mhz.md](../notes/external-10mhz.md).
 
 The reference is the internal oscillator, which is only accurate to about 1 %. The
 expected frequency is `EXPECTED_HSE_KHZ` in `clock.h`.
 
 ## Measured chips
 
-One board of each kind. Other boards of the same name may carry other chips.
+Other boards of the same name may carry other chips.
 
 | Board | CPUID | ROM table | Flash / RAM | IDCODE | UID | Priority bits | Boot ROM CRC-32 |
 |---|---|---|---|---|---|---|---|
 | Older Blue Pill, marked STM32F103C8T6, date code probably 827 (week 27, 2018), passes all checks | `0x411FC231` | `0x00000A0410` | 128 / 20 KiB | 0 | unique | 4 | `0x7B399735` |
 | Eastardyn, new board, passes all checks | `0x411FC231` | `0x00000A0410` | 128 / 20 KiB | 0 | unique, lot code as text | 4 | `0xBA7221E9` |
+| Second Eastardyn, same lot code, passes all checks | `0x411FC231` | `0x00000A0410` | 128 / 20 KiB | 0 | unique, lot code as text | 4 | `0x7B399735` |
 | HZWDONE, PCB marking V218/936 | `0x412FC230` | `0x00000A0410` (copies ST) | 128 / 32 KiB | `0x20030410` | zero | not measured yet | `0xF95C9F8B` |
 
 The boot ROM checksum does not show whether a chip is genuine: genuine chips have
-different versions. A third board, with a chip ID that looks like ST's, has
+different versions, even with the same lot code. Another board, with a chip ID that looks like ST's, has
 `0x99DBAEA3`.
 
 The HZWDONE board probably carries the chip known as 2514F062: published reports
@@ -141,7 +140,7 @@ confirmed.
 
 ## Limits
 
-- All checks have run on two chips that pass and one that does not.
+- All checks have run on three chips that pass and one that does not.
 - "Genuine" means that all checks passed. "Fake" means that the chip is not a C8/CB made
   by ST, whatever its marking says.
 - It detects known clones. A chip that copies all these values would pass.
