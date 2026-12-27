@@ -149,8 +149,8 @@ used at 8 MHz.
 
 ## Measured chips
 
-Highest clock at which everything passed, genuine ST chips, 8 MHz crystal, room
-temperature, steps of 8 MHz:
+Highest clock at which the sweep passed, two boards that pass all checks of bluepill-id,
+8 MHz crystal, room temperature, steps of 8 MHz:
 
 | Board | flash, 2 wait states | flash, 3 wait states | RAM | timers |
 |---|---|---|---|---|
@@ -174,8 +174,8 @@ At 104 MHz with 2 wait states, almost only erased flash was read wrongly: 16 to 
 2560 values that should be 0xFFFF, but at most 15 of 670000 values of written data.
 The first wrong value was always 0xFEFF. This explains why CoreMark passes: its code
 is written data. Erasing, writing and the stored data were right at every clock. The
-2 wait state column above is therefore too optimistic for this board, and not checked
-with this test for the older one.
+2 wait state column above is therefore too optimistic for the Eastardyn. The older board
+has not been checked with this test.
 
 Details of the older Blue Pill (marked STM32F103C8T6):
 
@@ -184,12 +184,13 @@ Details of the older Blue Pill (marked STM32F103C8T6):
 | 72 MHz | 126.3 | 1.76 | 127.6 | 1.77 |
 | 104 MHz | 182.4 | 1.76 | 184.2 | 1.77 |
 
-All tests pass up to 104 MHz. At 112 MHz, everything that runs from flash crashes.
+The sweep passes up to 104 MHz with 2 wait states; bluepill-flash has not run on this
+board yet. At 112 MHz, everything that runs from flash crashes.
 From RAM, the chip still works at 120 MHz and hangs at 128 MHz. Two flash wait
 states cost about 40 %. The reserved settings 3 to 7 work: every further wait state
 makes the flash slower (3: +73 %, 7: +226 %). With 3 wait states, code runs from
 flash up to 120 MHz (CoreMark 146.6 at 104 MHz, 169.2 at 120 MHz). A long run of
-15 min at 104 MHz with 2 wait states had no errors. The 32.768 kHz crystal of this board loses pulses.
+15 min at 104 MHz with 2 wait states had no errors, but it does not read erased flash. The 32.768 kHz crystal of this board loses pulses.
 
 HZWDONE board (PCB marking V218/936), probably a 2514F062, 8 MHz crystal:
 
@@ -210,9 +211,9 @@ which the test did not recognise at that time.
 
 ## Limits
 
-- bluepill-flash has run on one genuine chip so far.
-- The other two have run on one real 2514F062. The detection of CPU pauses has
-  only been tested on simulated chips so far (`make test`).
+- bluepill-flash has run on one board so far, the Eastardyn.
+- bluepill-speed has run on three boards, bluepill-longrun on two.
+- The detection of CPU pauses has only been confirmed on simulated chips.
 - A sweep takes only a few seconds per step and does not prove stability.
 - The timer test covers counting, not capturing an external signal.
 - Not every single wrong bit changes the CoreMark checksum.

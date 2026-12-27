@@ -9,6 +9,7 @@ really on them.
 | Firmware | Question it answers |
 |---|---|
 | [bluepill-id](bluepill-id/) | Is this a genuine ST chip? Readable from the LED alone. |
+| bluepill-id-hil, in [bluepill-id](bluepill-id/) | The same for an automated test bench, and do the 10 MHz arrive? |
 | [bluepill-speed](bluepill-speed/) | How fast does the chip run before it fails? |
 | bluepill-longrun, in [bluepill-speed](bluepill-speed/) | Does it run at one clock for days without errors? |
 | bluepill-flash, in [bluepill-speed](bluepill-speed/) | Does it read, erase and write its flash correctly at high clocks? |
@@ -45,20 +46,30 @@ slightly different CoreMark results.
 
 ## Findings so far
 
-| Board | bluepill-id | Flash, 2 wait states | Flash, 3 wait states |
+| Board, one of each | bluepill-id | Flash, 2 wait states | Flash, 3 wait states |
 |---|---|---|---|
-| Older Blue Pill, STM32F103C8T6 | genuine | 104 MHz (CoreMark only) | 120 MHz (CoreMark only) |
-| Eastardyn, new | genuine | 96 MHz, wrong reads at 104 | 120 MHz |
-| HZWDONE, PCB marking V218/936 | fake, probably a 2514F062 | wait states have no effect | 256 MHz (CoreMark only) |
+| Older Blue Pill, STM32F103C8T6 | passes all checks | 104 MHz with CoreMark, stricter test not done | 120 MHz with CoreMark, stricter test not done |
+| Eastardyn, new | passes all checks | 96 MHz, wrong reads at 104 MHz | 120 MHz |
+| HZWDONE, PCB marking V218/936 | not an ST chip according to these checks, probably a 2514F062 | 256 MHz with CoreMark, stricter test not done | not tested, wait states have no effect |
 
-- **3 flash wait states work on both genuine chips.** ST lists the setting as reserved.
+These are the highest clocks without errors. The next boards of the same name may carry
+other chips, so check your own.
+
+- **3 flash wait states work on both boards that pass the checks.** ST lists the setting as reserved.
 - **CoreMark misses flash errors.** At 104 MHz with 2 wait states, erased flash was read
   wrongly on the Eastardyn, although CoreMark passed.
 - **The boot ROM checksum does not prove a genuine chip.** Three chips that appear
   genuine have three different ones.
+- **An external 10 MHz clock belongs on OSC_IN.** Connected to OSC_OUT, behind the board's
+  crystal, too little of it arrived: see [bluepill-id](bluepill-id/README.md).
 - **The HZWDONE board ran at 256 MHz for 20 h** without errors in the flash and RAM tests.
 
 Details are in the README of each directory. Open questions: [notes/status.md](notes/status.md).
+
+## Report your board
+
+Results from other boards are welcome, also if everything passes. Please use the
+[form for board reports](https://github.com/ksjh/bluepill-tests/issues/new?template=board-report.yml).
 
 ## Credits and licences
 
@@ -66,7 +77,8 @@ The code was written by Claude (Anthropic) for ksjh, who ran all measurements. I
 licensed under GPL-3.0-or-later, see [LICENSE](LICENSE). Exceptions and sources:
 
 - `bluepill-speed/coremark/`: CoreMark by EEMBC, unmodified, Apache 2.0. The use of the
-  name is subject to `bluepill-speed/coremark/LICENSE.md`.
+  name is subject to `bluepill-speed/coremark/LICENSE.md`. CoreMark is a registered
+  trademark of EEMBC. The scores shown here are not official CoreMark results.
 - Clock set-up and RAM unlocking of the 2514F062 follow
   [Saco-de-patatas/2514F062-Template](https://github.com/Saco-de-patatas/2514F062-Template)
   (Apache 2.0). The PLL bit was found by André of blaatschaap.be.

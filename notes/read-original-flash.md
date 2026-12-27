@@ -1,7 +1,7 @@
 # Reading the original flash of a Blue Pill
 
 Do this **before** flashing anything: every test firmware overwrites part of the
-original code. Not tried on a real board yet.
+original code. Tried on two boards with an STM32F103C8T6.
 
 ## 1. Flash, 128 KiB
 
@@ -14,9 +14,10 @@ cmp dump-1.bin dump-2.bin
 `cmp` prints nothing if both are the same. STM32CubeProgrammer also works: address
 `0x08000000`, size `0x20000`.
 
-## 2. More flash and the ROM, with OpenOCD (El CheapoPills only)
+## 2. More flash and the ROM, with OpenOCD
 
-One command per dump, because a read error ends the command.
+Mainly useful for a 2514F062 ("El CheapoPill"). One command per dump, because a read error
+ends the command.
 
 Is there more than 128 KiB? The upper half may be an error, all FF, a copy of the
 lower half, or real flash.
@@ -25,7 +26,8 @@ lower half, or real flash.
 openocd -f interface/stlink.cfg -c "set CPUTAPID 0" -f target/stm32f1x.cfg -c "init; reset halt; dump_image flash-256k.bin 0x08000000 0x40000; exit"
 ```
 
-ROM with the hidden clock routine:
+ROM with the hidden clock routine. Other chips have nothing at this address: the command
+fails and leaves an empty file.
 
 ```
 openocd -f interface/stlink.cfg -c "set CPUTAPID 0" -f target/stm32f1x.cfg -c "init; reset halt; dump_image rom-1.bin 0x1FFFD000 0x2000; exit"
@@ -47,12 +49,6 @@ VTref, and power the board separately.
 
 The chip may be read-protected. Do not let any tool remove the protection: on an
 STM32, this erases the whole flash.
-
-## The HZWDONE board that has already been flashed
-
-The test programs fill only about the first 22 KB. The rest may still be original,
-unless the whole chip was erased. Read it after the long run and before
-`bluepill-flash.bin`, which writes to 0x0800F000 to 0x0800FFFF.
 
 ## Order for a new board
 

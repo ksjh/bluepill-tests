@@ -9,6 +9,10 @@
 // UART (PA9):  report, 115200 8N1, repeated every REPORT_PERIOD_MS
 //
 // Runs from the internal 8 MHz RC oscillator, so no crystal is needed.
+//
+// Built with -DHIL for an automated test bench: the report goes to PA2 at 9600
+// baud, is easy to parse, and also checks the external clock. See README.
+#include "clock.h"
 #include "identify.h"
 
 #define REG32(address) (*(volatile uint32_t *)(address))
@@ -19,13 +23,25 @@
 #define RCC_APB2ENR_IOPAEN (1u << 2)
 #define RCC_APB2ENR_IOPCEN (1u << 4)
 #define RCC_APB2ENR_USART1EN (1u << 14)
+#define RCC_APB1ENR REG32(0x4002101Cu)
+#define RCC_APB1ENR_USART2EN (1u << 17)
+#define GPIOA_CRL REG32(0x40010800u)
 #define GPIOA_CRH REG32(0x40010804u)
 #define GPIOC_CRH REG32(0x40011004u)
 #define GPIOC_BSRR REG32(0x40011010u)
-#define USART1_SR REG32(0x40013800u)
-#define USART1_DR REG32(0x40013804u)
-#define USART1_BRR REG32(0x40013808u)
-#define USART1_CR1 REG32(0x4001380Cu)
+#ifdef HIL
+// USART2, the host port of zqclock.
+#define USART_ADDRESS 0x40004400u
+#define BAUD_RATE 9600u
+#else
+// USART1
+#define USART_ADDRESS 0x40013800u
+#define BAUD_RATE 115200u
+#endif
+#define USART_SR REG32(USART_ADDRESS + 0x00u)
+#define USART_DR REG32(USART_ADDRESS + 0x04u)
+#define USART_BRR REG32(USART_ADDRESS + 0x08u)
+#define USART_CR1 REG32(USART_ADDRESS + 0x0Cu)
 #define USART_SR_TXE (1u << 7)
 #define USART_CR1_TE (1u << 3)
 #define USART_CR1_UE (1u << 13)
@@ -73,8 +89,6 @@
 // A separate block of 1 KiB, apart from the other RAM.
 #define X2514_EXTRA_RAM_ADDRESS 0x20018000u
 
-#define CORE_CLOCK_HZ 8000000u
-#define BAUD_RATE 115200u
 #define UART_TIMEOUT_LOOPS 10000u
 #define REPORT_PERIOD_MS 5000u
 // The firmware itself runs in the first 4 KiB, see bluepill.ld.
@@ -285,6 +299,7 @@ static bool system_rom_crc(uint32_t *result) {
   return true;
 }
 
+#ifndef HIL
 // ----------------------------------------------------------------- hidden RAM
 
 struct hidden_ram {
@@ -367,6 +382,8 @@ static void test_hidden_ram(uint32_t visible_kib, struct hidden_ram *h) {
   }
 }
 
+#endif
+
 static uint32_t count_priority_bits(void) {
   const uint32_t original = NVIC_IPR0;
   NVIC_IPR0 = original | 0xFFu;
@@ -430,11 +447,11 @@ static void led_start(enum verdict verdict) {
 static void put_char(char ch) {
   // Never wait forever: a clone with a broken UART must still blink.
   for (uint32_t i = 0; i < UART_TIMEOUT_LOOPS; i++) {
-    if (USART1_SR & USART_SR_TXE) {
+    if (USART_SR & USART_SR_TXE) {
       break;
     }
   }
-  USART1_DR = (uint8_t)ch;
+  USART_DR = (uint8_t)ch;
 }
 
 static void put_text(const char *text) {
@@ -456,6 +473,7 @@ static void put_dec(uint32_t value) {
   put_char((char)('0' + value % 10));
 }
 
+#ifndef HIL
 static void put_result(enum result result) {
   static const char *const names[] = {
       [PASS] = "PASS    ", [FAIL] = "FAIL    ", [UNCLEAR] = "UNCLEAR "};
@@ -555,11 +573,144 @@ static void report(const struct readings *r, const struct checks *c,
   put_text(verdicts[verdict]);
   put_text("\r\n");
 }
+#endif
+
+// ----------------------------------------------------------------- HIL report
+// One line per item, fields separated by semicolons:
+//   BEGIN;bluepill-id;<git commit>
+//   CHECK;<name>;<PASS, FAIL or UNCLEAR>;<measured value>
+//   INFO;<name>;<value>
+//   STATUS: <OK or ERRORS>
+
+#ifdef HIL
+
+uint32_t get_cycles(void) {
+  uint32_t ms;
+  uint32_t left;
+  do {
+    ms = uptime_ms;
+    left = SYST_CVR;
+  } while (ms != uptime_ms);
+  return (ms + 1u) * (CORE_CLOCK_HZ / 1000u) - 1u - left;
+}
+
+static void put_check(const char *name, enum result result) {
+  static const char *const names[] = {
+      [PASS] = ";PASS;", [FAIL] = ";FAIL;", [UNCLEAR] = ";UNCLEAR;"};
+  put_text("CHECK;");
+  put_text(name);
+  put_text(names[result]);
+}
+
+static void put_info(const char *name) {
+  put_text("INFO;");
+  put_text(name);
+  put_char(';');
+}
+
+static void put_line_end(void) { put_text("\r\n"); }
+
+static void put_hex_value(uint32_t value) {
+  put_text("0x");
+  put_hex(value, 8);
+}
+
+static void put_hse(const char *name, const struct hse_reading *hse) {
+  put_info(name);
+  if (!hse->is_ready) {
+    put_text("not started");
+  } else {
+    put_text("start_us=");
+    put_dec(hse->start_us);
+    put_text(",min_khz=");
+    put_dec(hse->min_khz);
+    put_text(",max_khz=");
+    put_dec(hse->max_khz);
+  }
+  put_line_end();
+}
+
+static void report_hil(const struct readings *r, const struct checks *c,
+                       enum verdict verdict) {
+  static const char *const verdicts[] = {
+      [GENUINE] = "GENUINE", [FAKE] = "FAKE", [UNSURE] = "UNSURE"};
+  uint32_t word;
+
+  // Measured anew for every report, so that a loose contact shows up.
+  struct hse_reading bypass;
+  struct hse_reading crystal;
+  measure_hse(HSE_BYPASS, &bypass);
+  measure_hse(HSE_CRYSTAL, &crystal);
+  const bool is_clock_ok = is_hse_ok(&bypass) || is_hse_ok(&crystal);
+
+  put_text("\r\nBEGIN;bluepill-id;" COMMIT "\r\n");
+  put_check("cpuid", c->core);
+  put_hex_value(r->cpuid);
+  put_line_end();
+  put_check("rom_table", c->romtable);
+  put_text("0x");
+  put_hex(r->pid4, 2);
+  put_hex(r->pidr, 8);
+  put_line_end();
+  put_check("flash_kib", c->flash);
+  put_dec(r->flash_kib);
+  put_line_end();
+  put_check("ram_kib", c->ram);
+  put_dec(r->ram_kib);
+  put_line_end();
+  put_check("no_cortex_m4", c->no_m4);
+  put_text(r->has_dsp ? "dsp=yes," : "dsp=no,");
+  put_text(r->has_fpu ? "fpu=yes" : "fpu=no");
+  put_line_end();
+  put_check("idcode", c->idcode);
+  put_hex_value(r->idcode);
+  put_line_end();
+  put_check("hse", is_clock_ok ? PASS : FAIL);
+  put_text(is_hse_ok(&bypass)    ? "bypass"
+           : is_hse_ok(&crystal) ? "crystal"
+                                 : "none");
+  put_line_end();
+
+  put_hse("hse_bypass", &bypass);
+  put_hse("hse_crystal", &crystal);
+  put_info("debugger");
+  put_text((DCB_DHCSR & DCB_DHCSR_C_DEBUGEN) ? "enabled" : "off");
+  put_line_end();
+  put_info("uid");
+  for (uint32_t i = 0; i < UID_WORDS; i++) {
+    put_hex(r->uid[i], 8);
+  }
+  put_line_end();
+  put_info("boot_rom_crc");
+  put_hex_value(system_rom_crc(&word) ? word : 0);
+  put_line_end();
+  put_info("priority_bits");
+  put_dec(count_priority_bits());
+  put_line_end();
+  put_info("verdict");
+  put_text(verdicts[verdict]);
+  put_line_end();
+  if (verdict == FAKE) {
+    put_info("guess");
+    put_text(clone_hint(r));
+    put_line_end();
+  }
+  put_text(verdict != FAKE && is_clock_ok ? "STATUS: OK\r\n"
+                                          : "STATUS: ERRORS\r\n");
+}
+
+#endif
 
 // ----------------------------------------------------------------------- main
 
 static void init_pins_and_uart(void) {
-  RCC_APB2ENR |= RCC_APB2ENR_IOPAEN | RCC_APB2ENR_IOPCEN | RCC_APB2ENR_USART1EN;
+  RCC_APB2ENR |= RCC_APB2ENR_IOPAEN | RCC_APB2ENR_IOPCEN;
+#ifdef HIL
+  RCC_APB1ENR |= RCC_APB1ENR_USART2EN;
+  (void)RCC_APB1ENR;
+#else
+  RCC_APB2ENR |= RCC_APB2ENR_USART1EN;
+#endif
   // Reading back gives the clocks time to start.
   (void)RCC_APB2ENR;
 
@@ -567,11 +718,15 @@ static void init_pins_and_uart(void) {
   led_set(false);
   GPIOC_CRH = (GPIOC_CRH & ~(0xFu << 20)) | (0x2u << 20);
 
-  // PA9: alternate-function push-pull, 2 MHz (0b1010).
+  // PA2 or PA9: alternate-function push-pull, 2 MHz (0b1010).
+#ifdef HIL
+  GPIOA_CRL = (GPIOA_CRL & ~(0xFu << 8)) | (0xAu << 8);
+#else
   GPIOA_CRH = (GPIOA_CRH & ~(0xFu << 4)) | (0xAu << 4);
+#endif
 
-  USART1_BRR = (CORE_CLOCK_HZ + BAUD_RATE / 2u) / BAUD_RATE;
-  USART1_CR1 = USART_CR1_UE | USART_CR1_TE;
+  USART_BRR = (CORE_CLOCK_HZ + BAUD_RATE / 2u) / BAUD_RATE;
+  USART_CR1 = USART_CR1_UE | USART_CR1_TE;
 }
 
 int main(void) {
@@ -581,13 +736,19 @@ int main(void) {
   init_pins_and_uart();
   take_readings(&readings);
   const enum verdict verdict = identify(&readings, &checks);
+#ifndef HIL
   struct hidden_ram hidden_ram;
   test_hidden_ram(readings.ram_kib, &hidden_ram);
+#endif
   led_start(verdict);
 
   for (;;) {
     const uint32_t start_ms = uptime_ms;
+#ifdef HIL
+    report_hil(&readings, &checks, verdict);
+#else
     report(&readings, &checks, &hidden_ram, verdict);
+#endif
     while (uptime_ms - start_ms < REPORT_PERIOD_MS) {
     }
   }

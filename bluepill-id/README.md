@@ -50,7 +50,80 @@ The report also shows:
   hidden RAM is unlocked through undocumented registers, and every word of it is
   tested. The RAM size check above uses the size before unlocking.
 
+## For an automated test bench (HIL)
+
+`bluepill-id-hil.bin` runs the same checks and also measures the external clock. It is
+made for a test bench for [zqclock](https://github.com/ksjh/zqclock), whose host port and
+10 MHz clock it uses. It never erases or writes flash itself. Flashing it replaces only
+the first pages, so settings at the end of the flash stay as they are.
+
+- **Port:** PA2 (USART2 TX), 9600 baud, 8N1. PA3 is not used.
+- **Timing:** the first report starts about 1.2 s after the reset, or 6 s without a clock.
+  Reports repeat after a pause of 5 s plus the time for the measurement. The clock is measured anew
+  each time, so a loose contact shows up. A time limit of 30 s for one complete report is
+  enough.
+
+```
+BEGIN;bluepill-id;783ec4f
+CHECK;cpuid;PASS;0x411FC231
+CHECK;rom_table;PASS;0x00000A0410
+CHECK;flash_kib;PASS;128
+CHECK;ram_kib;PASS;20
+CHECK;no_cortex_m4;PASS;dsp=no,fpu=no
+CHECK;idcode;PASS;0x00000000
+CHECK;hse;PASS;crystal
+INFO;hse_bypass;not started
+INFO;hse_crystal;start_us=850,min_khz=9998,max_khz=10003
+INFO;debugger;off
+INFO;uid;0123456789ABCDEF01234567
+INFO;boot_rom_crc;0x7B399735
+INFO;priority_bits;4
+INFO;verdict;GENUINE
+STATUS: OK
+```
+
+(The clock values and the uid are made up.)
+
+- **`CHECK;<name>;<result>;<value>`**: the result is `PASS`, `FAIL` or `UNCLEAR`.
+- **`INFO;<name>;<value>`**: measured, but not judged. New names may be added.
+- **`STATUS: ERRORS`** if at least one check is `FAIL`, otherwise `STATUS: OK`. A
+  report is complete only if it has both `BEGIN` and `STATUS`.
+- **`idcode` is `UNCLEAR`** if a debugger is active or was active since the last
+  power-on. This does not count as an error in `STATUS`. A reset does not clear it.
+
+Recommended order for a test bench, so that the ST-LINK has no influence:
+
+1. Flash without starting the firmware.
+2. Switch the unit off and on. The ST-LINK must have no power at that moment, for example
+   through a switched USB port. It may come back afterwards, because `idcode` is only read
+   once, right after the start.
+3. Wait for the next `BEGIN` and read up to `STATUS`. The first report may be lost if the
+   serial adapter was off as well.
+4. Require `PASS` for every check. `idcode` still `UNCLEAR` means that the ST-LINK was not
+   isolated, or that the chip is a good clone.
+
+`hse` passes if 10 MHz arrive in at least one mode, and shows which one. The limits are
+9 and 11 MHz, for each of ten measurements of 50 ms:
+
+| hse_bypass | hse_crystal | Meaning |
+|---|---|---|
+| 10 MHz | any | The signal at OSC_IN is strong enough |
+| not started | 10 MHz | The signal is weak, but the crystal oscillator follows it |
+| not started | 8 MHz | The board's own crystal runs, the 10 MHz do not get through |
+| not started | not started | Nothing arrives, or the crystal is not connected |
+| min and max differ clearly, or 0 | | The clock drops out: loose contact or too little signal |
+
+**Example from a GPSDO:** its 10 MHz were connected to OSC_OUT, on the far side of the
+board's 8 MHz crystal. An oscilloscope showed only a very small swing. Bypass mode never
+started, and in crystal mode the clock lost ticks. With the wire moved to OSC_IN, bypass
+mode runs reliably.
+
+The reference is the internal oscillator, which is only accurate to about 1 %. The
+expected frequency is `EXPECTED_HSE_KHZ` in `clock.h`.
+
 ## Measured chips
+
+One board of each kind. Other boards of the same name may carry other chips.
 
 | Board | CPUID | ROM table | Flash / RAM | IDCODE | UID | Priority bits | Boot ROM CRC-32 |
 |---|---|---|---|---|---|---|---|
@@ -62,23 +135,26 @@ The boot ROM checksum does not show whether a chip is genuine: genuine chips hav
 different versions. A third board, with a chip ID that looks like ST's, has
 `0x99DBAEA3`.
 
-The HZWDONE board probably carries the Megahunt variant known as 2514F062: published reports
+The HZWDONE board probably carries the chip known as 2514F062: published reports
 describe 128 KiB flash, 32 KiB RAM and a zero UID. The chip type is not
 confirmed.
 
 ## Limits
 
-- All checks have run on two chips that appear genuine and one clone.
+- All checks have run on two chips that pass and one that does not.
+- "Genuine" means that all checks passed. "Fake" means that the chip is not a C8/CB made
+  by ST, whatever its marking says.
 - It detects known clones. A chip that copies all these values would pass.
 - It cannot detect used or relabelled genuine ST chips.
 - Genuine low-density parts (C4/C6) also give the verdict `FAKE`, because they
   are not a C8/CB. The report then names them as a likely ST low-density part.
 - The hidden RAM test has only run on simulated chips so far.
+- The HIL version has run on one test bench.
 
 ## Build
 
 `make` needs `arm-none-eabi-gcc`. `make test` needs only a host C compiler.
-`make test-firmware` runs the firmware on a simulated 2514F062 and needs the Python
+`make test-firmware` runs the firmware on simulated chips and needs the Python
 package `unicorn`.
 
 RAM unlock sequence: github.com/Saco-de-patatas/2514F062-Template (Apache 2.0).

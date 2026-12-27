@@ -1,26 +1,25 @@
-# Status and open questions
+# Open questions
 
-As of 2026-12-26.
+As of 2026-12-27.
 
-## To do
+**2514F062 (HZWDONE board)**
 
-- [ ] HZWDONE: result of the long run at 256 MHz with the current version.
-- [ ] HZWDONE: read the original flash and ROM **before** running bluepill-flash, see
-      [read-original-flash.md](read-original-flash.md).
-- [ ] HZWDONE: bluepill-flash. Main question: does it erase 1 KiB or 4 KiB at once?
-- [ ] HZWDONE: bluepill-id again, for the priority bits and the hidden RAM.
-- [ ] Older genuine board: bluepill-flash. Does it also fail at 104 MHz with 2 wait
-      states?
-- [ ] Any genuine board: bluepill-flash in a warm box.
-- [ ] New boards: note the markings, read the flash, then bluepill-id, bluepill-speed
-      and bluepill-flash.
-- [ ] All tests with a 10 MHz clock at OSC_IN.
+- Does it erase 1 KiB or 4 KiB of flash at once? bluepill-flash will show it.
+- How many interrupt priority bits does it have, and does the hidden RAM work?
+- What is the result of a long run at 256 MHz with the current version? (running)
+- What was the original program on the board?
 
-## Not explained yet
+**Chips that pass all checks**
 
+- Is 104 MHz with 2 wait states too fast for all of them, or only for the Eastardyn?
+- How much lower are the limits when the chip is warm?
 - The Eastardyn reported NO CLOCK in one run: the crystal or the PLL did not start. It
   did not happen again. The current version of bluepill-flash says which one it was.
-- The older genuine board loses pulses of its 32.768 kHz crystal.
+- The older board loses pulses of its 32.768 kHz crystal.
+
+**All chips**
+
+- Do the limits change with an external 10 MHz clock instead of the crystal?
 
 ## Other sources on the 2514F062
 

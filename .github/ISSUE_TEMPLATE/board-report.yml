@@ -1,0 +1,45 @@
+name: Board report
+description: Results of the test firmware on your board
+title: "Board: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Reports are welcome, also if everything passes. The reports of the firmware may
+        contain the unique ID of the chip (`UID`). You can remove it.
+  - type: input
+    id: board
+    attributes:
+      label: Board
+      description: Name, markings on the board, and when and where you bought it
+    validations:
+      required: true
+  - type: textarea
+    id: chip
+    attributes:
+      label: Marking on the chip
+      description: All lines, as printed. A photo is even better.
+    validations:
+      required: true
+  - type: textarea
+    id: id-report
+    attributes:
+      label: Report of bluepill-id
+      description: >
+        From the serial port (PA9, 115200 baud), including the first line with the commit.
+        Without a serial adapter, describe the LED. Disconnect the ST-LINK and switch the
+        power off and on first.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: other-reports
+    attributes:
+      label: Reports of bluepill-speed, bluepill-longrun or bluepill-flash
+      description: Optional
+      render: text
+  - type: textarea
+    id: conditions
+    attributes:
+      label: Conditions
+      description: Power supply, external clock, temperature, anything unusual
