@@ -67,7 +67,7 @@ the first pages, so settings at the end of the flash stay as they are.
   OpenOCD does.
 
 ```
-BEGIN;bluepill-id;783ec4f
+BEGIN;bluepill-id;801ce15
 CHECK;cpuid;PASS;0x411FC231
 CHECK;rom_table;PASS;0x00000A0410
 CHECK;flash_kib;PASS;128
@@ -75,10 +75,10 @@ CHECK;ram_kib;PASS;20
 CHECK;no_cortex_m4;PASS;dsp=no,fpu=no
 CHECK;idcode;PASS;0x00000000
 CHECK;hse;PASS;bypass
-INFO;hse_bypass;start_us=145,min_khz=9971,max_khz=9973
-INFO;hse_crystal;start_us=145,min_khz=9972,max_khz=9974
+INFO;hse_bypass;start_us=146,min_khz=9975,max_khz=9977
+INFO;hse_crystal;start_us=146,min_khz=9974,max_khz=9977
 INFO;flash_ws;ws2=10240,ws3=11264,third=yes
-INFO;flash_blank;8192
+INFO;flash_blank;9890
 INFO;flash_100mhz_ws2;passes=10,bad=0
 INFO;flash_100mhz_ws3;passes=10,bad=0
 INFO;flash_110mhz_ws2;passes=10,bad=10
@@ -91,7 +91,7 @@ INFO;verdict;GENUINE
 STATUS: OK
 ```
 
-(A real report, but the uid and the values of the `flash_` lines from `INFO` are made up.)
+(A real report of the second EstarDyn board, 2026-12-28. Only the uid is made up.)
 
 - **`CHECK;<name>;<result>;<value>`**: the result is `PASS`, `FAIL` or `UNCLEAR`.
 - **`INFO;<name>;<value>`**: measured, but not judged. New names may be added.
@@ -157,6 +157,9 @@ During a test, everything runs from RAM with the interrupts off, because the fla
 too slow for the program itself. The test runs at the temperature the chip has just then
 and says nothing about a warm case.
 
+In the report above, 2 wait states were enough at 100 MHz, but not at 110 MHz, where every
+pass had errors. With 3 wait states there were none at either clock.
+
 ## Measured chips
 
 Other boards of the same name may carry other chips.
@@ -186,8 +189,8 @@ confirmed.
 - Genuine low-density parts (C4/C6) also give the verdict `FAKE`, because they
   are not a C8/CB. The report then names them as a likely ST low-density part.
 - The hidden RAM test has only run on simulated chips so far.
-- The HIL version has run on one test bench. Its flash test at 100 and 110 MHz has only run on
-  simulated chips so far.
+- The HIL version has run on one test bench, its flash test on one board. The watchdog that
+  ends a test that hangs has only been needed on simulated chips so far.
 
 ## Build
 

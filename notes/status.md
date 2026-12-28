@@ -1,6 +1,6 @@
 # Open questions
 
-As of 2026-12-27.
+As of 2026-12-28.
 
 **2514F062 (HZWDONE board)**
 
@@ -11,15 +11,18 @@ As of 2026-12-27.
 
 **Chips that pass all checks**
 
-- Is 104 MHz with 2 wait states too fast for all of them, or only for the EstarDyn?
+- Where is the limit with 2 wait states? The first EstarDyn had wrong reads at 104 MHz, but
+  not at 96 MHz. The second one had them at 110 MHz, but not at 100 MHz. The older board has
+  not been checked with a strict flash test.
 - How much lower are the limits when the chip is warm?
-- The EstarDyn reported NO CLOCK in one run: the crystal or the PLL did not start. It
+- The first EstarDyn reported NO CLOCK in one run: the crystal or the PLL did not start. It
   did not happen again. The current version of bluepill-flash says which one it was.
 - The older board loses pulses of its 32.768 kHz crystal.
 
 **All chips**
 
-- Do the limits change with an external 10 MHz clock instead of the crystal?
+- Do the limits change with an external 10 MHz clock instead of the crystal? No board has been
+  tested with both.
 
 ## Other sources on the 2514F062
 

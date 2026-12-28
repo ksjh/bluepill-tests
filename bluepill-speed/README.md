@@ -211,7 +211,7 @@ which the test did not recognise at that time.
 
 ## Limits
 
-- bluepill-flash has run on one board so far, the EstarDyn.
+- bluepill-flash has run on one board so far, the first EstarDyn.
 - bluepill-speed has run on three boards, bluepill-longrun on two.
 - The detection of CPU pauses has only been confirmed on simulated chips.
 - A sweep takes only a few seconds per step and does not prove stability.
