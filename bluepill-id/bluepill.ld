@@ -3,7 +3,7 @@
 MEMORY
 {
   FLASH (rx) : ORIGIN = 0x08000000, LENGTH = 32K
-  RAM (rw)   : ORIGIN = 0x20000000, LENGTH = 4K
+  RAM (rwx)  : ORIGIN = 0x20000000, LENGTH = 4K
 }
 
 ENTRY(Reset_Handler)
@@ -18,13 +18,16 @@ SECTIONS
   .reserved (NOLOAD) : { . += 16; } > RAM
 
   .data : {
-    _data_start = .; *(.data*) . = ALIGN(4); _data_end = .;
+    _data_start = .; *(.ramcode*) *(.data*) . = ALIGN(4); _data_end = .;
   } > RAM AT > FLASH
   _data_load = LOADADDR(.data);
 
   .bss (NOLOAD) : {
     _bss_start = .; *(.bss*) *(COMMON) . = ALIGN(4); _bss_end = .;
   } > RAM
+
+  /* Survives a reset: not touched by the startup code. */
+  .noinit (NOLOAD) : { *(.noinit) . = ALIGN(4); } > RAM
 
   /DISCARD/ : { *(.ARM.exidx*) }
 }

@@ -39,6 +39,10 @@ struct hse_reading {
 // CPU cycles since the start, provided by main.c. Wraps around after 9 minutes.
 uint32_t get_cycles(void);
 
+// Returns false if the clock does not start. It must be off before.
+bool start_hse(enum hse_mode mode);
+void stop_hse(void);
+
 void measure_hse(enum hse_mode mode, struct hse_reading *reading);
 bool is_hse_ok(const struct hse_reading *reading);
 

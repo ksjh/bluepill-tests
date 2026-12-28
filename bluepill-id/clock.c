@@ -49,11 +49,21 @@ static bool wait_for(volatile uint32_t *reg, uint32_t mask, uint32_t wanted,
   return true;
 }
 
-static void hse_off(void) {
+void stop_hse(void) {
   RCC_CR &= ~RCC_CR_HSEON;
   wait_for(&RCC_CR, RCC_CR_HSERDY, 0, HSE_OFF_TIMEOUT_CYCLES);
   // May only change while the HSE is off.
   RCC_CR &= ~RCC_CR_HSEBYP;
+}
+
+bool start_hse(enum hse_mode mode) {
+  if (mode == HSE_BYPASS) {
+    RCC_CR |= RCC_CR_HSEBYP;
+  }
+  RCC_CR |= RCC_CR_HSEON;
+  return wait_for(&RCC_CR, RCC_CR_HSERDY, RCC_CR_HSERDY,
+                  mode == HSE_BYPASS ? BYPASS_TIMEOUT_CYCLES
+                                     : CRYSTAL_TIMEOUT_CYCLES);
 }
 
 static uint32_t read_rtc_divider(void) {
@@ -144,15 +154,9 @@ void measure_hse(enum hse_mode mode, struct hse_reading *r) {
   r->start_us = 0;
   r->min_khz = 0;
   r->max_khz = 0;
-  hse_off();
-  if (mode == HSE_BYPASS) {
-    RCC_CR |= RCC_CR_HSEBYP;
-  }
+  stop_hse();
   const uint32_t start = get_cycles();
-  RCC_CR |= RCC_CR_HSEON;
-  r->is_ready = wait_for(&RCC_CR, RCC_CR_HSERDY, RCC_CR_HSERDY,
-                         mode == HSE_BYPASS ? BYPASS_TIMEOUT_CYCLES
-                                            : CRYSTAL_TIMEOUT_CYCLES);
+  r->is_ready = start_hse(mode);
   if (r->is_ready) {
     r->start_us = (get_cycles() - start) / CYCLES_PER_US;
     const uint32_t ready = get_cycles();
@@ -164,7 +168,7 @@ void measure_hse(enum hse_mode mode, struct hse_reading *r) {
     }
     stop_rtc();
   }
-  hse_off();
+  stop_hse();
 }
 
 bool is_hse_ok(const struct hse_reading *r) {

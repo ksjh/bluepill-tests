@@ -52,16 +52,19 @@ The report also shows:
 
 ## For an automated test bench (HIL)
 
-`bluepill-id-hil.bin` runs the same checks and also measures the external clock. It is
-made for a test bench for [zqclock](https://github.com/ksjh/zqclock), whose host port and
+`bluepill-id-hil.bin` runs the same checks. It also measures the external clock and tests
+whether the flash is fast enough for 100 MHz. It is made for a test bench for [zqclock](https://github.com/ksjh/zqclock), whose host port and
 10 MHz clock it uses. It never erases or writes flash itself. Flashing it replaces only
 the first pages, so settings at the end of the flash stay as they are.
 
 - **Port:** PA2 (USART2 TX), 9600 baud, 8N1. PA3 is not used.
-- **Timing:** the first report starts about 1.2 s after the reset, or 6 s without a clock.
+- **Timing:** the first report starts about 2 s after the reset, or 6 s without a clock.
   Reports repeat after a pause of 5 s plus the time for the measurement. The clock is measured anew
   each time, so a loose contact shows up. A time limit of 30 s for one complete report is
   enough.
+- **Watchdog:** it resets the chip after about 2 s if a test hangs. Once started, it runs
+  until the next reset. A debugger that stops the CPU must stop the watchdog as well, as
+  OpenOCD does.
 
 ```
 BEGIN;bluepill-id;783ec4f
@@ -74,6 +77,12 @@ CHECK;idcode;PASS;0x00000000
 CHECK;hse;PASS;bypass
 INFO;hse_bypass;start_us=145,min_khz=9971,max_khz=9973
 INFO;hse_crystal;start_us=145,min_khz=9972,max_khz=9974
+INFO;flash_ws;ws2=10240,ws3=11264,third=yes
+INFO;flash_blank;8192
+INFO;flash_100mhz_ws2;passes=10,bad=0
+INFO;flash_100mhz_ws3;passes=10,bad=0
+INFO;flash_110mhz_ws2;passes=10,bad=10
+INFO;flash_110mhz_ws3;passes=10,bad=0
 INFO;debugger;off
 INFO;uid;0123456789ABCDEF01234567
 INFO;boot_rom_crc;0x7B399735
@@ -82,7 +91,7 @@ INFO;verdict;GENUINE
 STATUS: OK
 ```
 
-(A real report, only the uid is made up.)
+(A real report, but the uid and the values of the `flash_` lines from `INFO` are made up.)
 
 - **`CHECK;<name>;<result>;<value>`**: the result is `PASS`, `FAIL` or `UNCLEAR`.
 - **`INFO;<name>;<value>`**: measured, but not judged. New names may be added.
@@ -119,6 +128,35 @@ not prove a good clock: the measurement does not notice single lost cycles.
 The reference is the internal oscillator, which is only accurate to about 1 %. The
 expected frequency is `EXPECTED_HSE_KHZ` in `clock.h`.
 
+### Flash at 100 and 110 MHz
+
+These lines are only measurements and do not change `STATUS`. They only read the flash,
+always the first 64 KiB.
+
+| Line | Meaning |
+|---|---|
+| `flash_ws` | CPU cycles for the same 1024 reads at 8 MHz with 2 and with 3 wait states. `third=yes` if the third one costs at least 3 % more time |
+| `flash_blank` | How many of the 32768 16-bit values are `0xFFFF`. Erased flash is the first to be read wrongly, so with 0 here, "no errors" would mean little |
+| `flash_100mhz_ws2`, `_ws3` | The flash is read 10 times at 100 MHz, made from the external 10 MHz. `bad` is the number of passes whose CRC-32 differs from the one at 8 MHz |
+| `flash_110mhz_ws2` | The same at 110 MHz. Errors are expected here. If there are none, the test may not be sensitive enough |
+| `flash_110mhz_ws3` | Shows whether 3 wait states still have 10 % margin |
+
+Instead of the numbers, a line can say:
+
+- **`skipped`**: `hse` is not `PASS`, a third wait state has no effect (only the `ws3` lines),
+  the chip is a 2514F062, which needs its own clock routine, or it has less than 64 KiB of flash.
+- **`no_clock`**: the PLL did not start.
+- **`crashed`**: the chip hung in this test, or the external clock stopped, and the watchdog
+  reset the chip. The test is left out until the next power-on or press of the reset
+  button. If every line says `crashed`, it is not known which test it was.
+
+After a crash, all checks are repeated, including `idcode`. If a debugger was connected
+in the meantime, `idcode` may be `UNCLEAR`.
+
+During a test, everything runs from RAM with the interrupts off, because the flash may be
+too slow for the program itself. The test runs at the temperature the chip has just then
+and says nothing about a warm case.
+
 ## Measured chips
 
 Other boards of the same name may carry other chips.
@@ -148,7 +186,8 @@ confirmed.
 - Genuine low-density parts (C4/C6) also give the verdict `FAKE`, because they
   are not a C8/CB. The report then names them as a likely ST low-density part.
 - The hidden RAM test has only run on simulated chips so far.
-- The HIL version has run on one test bench.
+- The HIL version has run on one test bench. Its flash test at 100 and 110 MHz has only run on
+  simulated chips so far.
 
 ## Build
 

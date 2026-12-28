@@ -11,8 +11,10 @@
 // Runs from the internal 8 MHz RC oscillator, so no crystal is needed.
 //
 // Built with -DHIL for an automated test bench: the report goes to PA2 at 9600
-// baud, is easy to parse, and also checks the external clock. See README.
+// baud, is easy to parse, and also checks the external clock and whether the
+// flash is fast enough for 100 MHz. See README.
 #include "clock.h"
+#include "flash_check.h"
 #include "identify.h"
 
 #define REG32(address) (*(volatile uint32_t *)(address))
@@ -422,6 +424,9 @@ static void led_set(bool on) {
 }
 
 static void SysTick_Handler(void) {
+#ifdef HIL
+  feed_watchdog();
+#endif
   static uint32_t phase_ms;
   const uint32_t flash_ms = led_blink->on_ms + led_blink->off_ms;
   const uint32_t flashing_ms = flash_ms * led_blink->flashes;
@@ -630,6 +635,53 @@ static void put_hse(const char *name, const struct hse_reading *hse) {
   put_line_end();
 }
 
+// The common part of all results that are not a measurement.
+static void put_flash_state(enum flash_state state) {
+  static const char *const names[] = {[FLASH_SKIPPED] = "skipped",
+                                      [FLASH_NO_CLOCK] = "no_clock",
+                                      [FLASH_CRASHED] = "crashed"};
+  put_text(names[state]);
+}
+
+static void put_flash_check(const struct flash_reading *f) {
+  put_info("flash_ws");
+  if (f->base_state == FLASH_MEASURED) {
+    put_text("ws2=");
+    put_dec(f->cycles_2ws);
+    put_text(",ws3=");
+    put_dec(f->cycles_3ws);
+    put_text(f->has_third_wait_state ? ",third=yes" : ",third=no");
+  } else {
+    put_flash_state(f->base_state);
+  }
+  put_line_end();
+
+  put_info("flash_blank");
+  if (f->base_state == FLASH_MEASURED) {
+    put_dec(f->blank);
+  } else {
+    put_flash_state(f->base_state);
+  }
+  put_line_end();
+
+  for (uint32_t i = 0; i < FLASH_TEST_COUNT; i++) {
+    put_text("INFO;flash_");
+    put_dec(flash_tests[i].multiplier * EXPECTED_HSE_KHZ / 1000u);
+    put_text("mhz_ws");
+    put_dec(flash_tests[i].wait_states);
+    put_char(';');
+    if (f->states[i] == FLASH_MEASURED) {
+      put_text("passes=");
+      put_dec(FLASH_CHECK_PASSES);
+      put_text(",bad=");
+      put_dec(f->bad_passes[i]);
+    } else {
+      put_flash_state(f->states[i]);
+    }
+    put_line_end();
+  }
+}
+
 static void report_hil(const struct readings *r, const struct checks *c,
                        enum verdict verdict) {
   static const char *const verdicts[] = {
@@ -646,6 +698,11 @@ static void report_hil(const struct readings *r, const struct checks *c,
   const enum result clock_result = is_hse_ok(&bypass)    ? PASS
                                    : is_hse_ok(&crystal) ? UNCLEAR
                                                          : FAIL;
+  // The 2514F062 needs its own clock routine for high clocks.
+  const bool is_fast_allowed = clock_result == PASS && system_rom_crc(&word) &&
+                               word != X2514_ROM_CRC;
+  struct flash_reading flash;
+  check_flash(r->flash_kib, is_fast_allowed, &flash);
 
   put_text("\r\nBEGIN;bluepill-id;" COMMIT "\r\n");
   put_check("cpuid", c->core);
@@ -677,6 +734,7 @@ static void report_hil(const struct readings *r, const struct checks *c,
 
   put_hse("hse_bypass", &bypass);
   put_hse("hse_crystal", &crystal);
+  put_flash_check(&flash);
   put_info("debugger");
   put_text((DCB_DHCSR & DCB_DHCSR_C_DEBUGEN) ? "enabled" : "off");
   put_line_end();
@@ -700,7 +758,7 @@ static void report_hil(const struct readings *r, const struct checks *c,
     put_line_end();
   }
   put_text(verdict != FAKE && clock_result != FAIL ? "STATUS: OK\r\n"
-                                          : "STATUS: ERRORS\r\n");
+                                                   : "STATUS: ERRORS\r\n");
 }
 
 #endif
@@ -740,6 +798,9 @@ int main(void) {
   init_pins_and_uart();
   take_readings(&readings);
   const enum verdict verdict = identify(&readings, &checks);
+#ifdef HIL
+  init_flash_check();
+#endif
 #ifndef HIL
   struct hidden_ram hidden_ram;
   test_hidden_ram(readings.ram_kib, &hidden_ram);
