@@ -22,7 +22,8 @@ jobs:
       timeout-minutes: 10
       run: |
         sudo apt-get update
-        sudo apt-get install -y gcc-arm-none-eabi
+        # Without the recommended C and C++ libraries: not used, and over 500 MB.
+        sudo apt-get install -y --no-install-recommends gcc-arm-none-eabi
         python3 -m venv ~/venv
         ~/venv/bin/pip install unicorn
         echo ~/venv/bin >> $GITHUB_PATH
