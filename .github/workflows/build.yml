@@ -12,10 +12,14 @@ jobs:
     # Its compiler, 13.2, built the firmware for all measurements so far. Another
     # version would change the CoreMark results.
     runs-on: ubuntu-24.04
+    # Without a limit, a step that hangs would block the build for six hours.
+    timeout-minutes: 20
     steps:
     - uses: actions/checkout@v7
 
     - name: Install the compiler and the simulator
+      # Usually takes a minute, but a slow Ubuntu mirror can stall it.
+      timeout-minutes: 10
       run: |
         sudo apt-get update
         sudo apt-get install -y gcc-arm-none-eabi
@@ -46,6 +50,7 @@ jobs:
     needs: build
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: write
     concurrency: release
