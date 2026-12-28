@@ -53,7 +53,9 @@ slightly different CoreMark results.
 | Second Eastardyn | passes all checks | not tested | not tested |
 | HZWDONE, PCB marking V218/936 | not an ST chip according to these checks, probably a 2514F062 | 256 MHz with CoreMark, stricter test not done | not tested, wait states have no effect |
 
-Eastardyn is the name of the AliExpress shop; the logo in its pictures reads "EstarDyn".
+Both Eastardyn boards come from the AliExpress shop of that name. The logo in its pictures
+reads "EstarDyn". There is also a shop called EstarDyn with the same logo and similar
+products. Whether its boards are the same is not known.
 
 These are the highest clocks without errors. The next boards of the same name may carry
 other chips, so check your own.
