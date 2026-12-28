@@ -9,7 +9,7 @@ really on them.
 | Firmware | Question it answers |
 |---|---|
 | [bluepill-id](bluepill-id/) | Is this a genuine ST chip? Readable from the LED alone. |
-| bluepill-id-hil, in [bluepill-id](bluepill-id/) | The same for an automated test bench, and do the 10 MHz arrive? |
+| bluepill-id-hil, in [bluepill-id](bluepill-id/) | The same for an automated test bench. Also checks an external 10 MHz clock, if the board has one instead of its 8 MHz crystal. |
 | [bluepill-speed](bluepill-speed/) | How fast does the chip run before it fails? |
 | bluepill-longrun, in [bluepill-speed](bluepill-speed/) | Does it run at one clock for days without errors? |
 | bluepill-flash, in [bluepill-speed](bluepill-speed/) | Does it read, erase and write its flash correctly at high clocks? |
@@ -63,7 +63,6 @@ other chips, so check your own.
 - **The HZWDONE board ran at 256 MHz for 20 h** without errors in the flash and RAM tests.
 
 Details are in the README of each directory. Open questions: [notes/status.md](notes/status.md).
-For GPSDOs and similar: [feeding an external 10 MHz clock](notes/external-10mhz.md).
 
 ## Report your board
 

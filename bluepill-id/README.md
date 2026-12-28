@@ -114,7 +114,7 @@ measurements of 50 ms:
 | min and max differ clearly, or 0 | the same | `FAIL;none` | The clock drops out: loose contact or too little signal |
 
 If only crystal mode works, the result is `UNCLEAR`, because a steady frequency there does
-not prove a good clock. Background and measurements: [notes/external-10mhz.md](../notes/external-10mhz.md).
+not prove a good clock: the measurement does not notice single lost cycles.
 
 The reference is the internal oscillator, which is only accurate to about 1 %. The
 expected frequency is `EXPECTED_HSE_KHZ` in `clock.h`.
