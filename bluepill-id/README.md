@@ -126,8 +126,8 @@ Other boards of the same name may carry other chips.
 | Board | CPUID | ROM table | Flash / RAM | IDCODE | UID | Priority bits | Boot ROM CRC-32 |
 |---|---|---|---|---|---|---|---|
 | Older Blue Pill, marked STM32F103C8T6, date code probably 827 (week 27, 2018), passes all checks | `0x411FC231` | `0x00000A0410` | 128 / 20 KiB | 0 | unique | 4 | `0x7B399735` |
-| Eastardyn, new board, passes all checks | `0x411FC231` | `0x00000A0410` | 128 / 20 KiB | 0 | unique, lot code as text | 4 | `0xBA7221E9` |
-| Second Eastardyn, same lot code, passes all checks | `0x411FC231` | `0x00000A0410` | 128 / 20 KiB | 0 | unique, lot code as text | 4 | `0x7B399735` |
+| EstarDyn, new board, passes all checks | `0x411FC231` | `0x00000A0410` | 128 / 20 KiB | 0 | unique, lot code as text | 4 | `0xBA7221E9` |
+| Second EstarDyn, same lot code, passes all checks | `0x411FC231` | `0x00000A0410` | 128 / 20 KiB | 0 | unique, lot code as text | 4 | `0x7B399735` |
 | HZWDONE, PCB marking V218/936 | `0x412FC230` | `0x00000A0410` (copies ST) | 128 / 32 KiB | `0x20030410` | zero | not measured yet | `0xF95C9F8B` |
 
 The boot ROM checksum does not show whether a chip is genuine: genuine chips have

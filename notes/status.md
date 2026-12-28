@@ -11,9 +11,9 @@ As of 2026-12-27.
 
 **Chips that pass all checks**
 
-- Is 104 MHz with 2 wait states too fast for all of them, or only for the Eastardyn?
+- Is 104 MHz with 2 wait states too fast for all of them, or only for the EstarDyn?
 - How much lower are the limits when the chip is warm?
-- The Eastardyn reported NO CLOCK in one run: the crystal or the PLL did not start. It
+- The EstarDyn reported NO CLOCK in one run: the crystal or the PLL did not start. It
   did not happen again. The current version of bluepill-flash says which one it was.
 - The older board loses pulses of its 32.768 kHz crystal.
 
