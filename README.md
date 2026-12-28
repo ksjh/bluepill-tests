@@ -50,7 +50,10 @@ slightly different CoreMark results.
 |---|---|---|---|
 | Older Blue Pill, STM32F103C8T6 | passes all checks | 104 MHz with CoreMark, stricter test not done | 120 MHz with CoreMark, stricter test not done |
 | Eastardyn, new | passes all checks | 96 MHz, wrong reads at 104 MHz | 120 MHz |
+| Second Eastardyn | passes all checks | not tested | not tested |
 | HZWDONE, PCB marking V218/936 | not an ST chip according to these checks, probably a 2514F062 | 256 MHz with CoreMark, stricter test not done | not tested, wait states have no effect |
+
+Eastardyn is the name of the AliExpress shop; the logo in its pictures reads "EstarDyn".
 
 These are the highest clocks without errors. The next boards of the same name may carry
 other chips, so check your own.
