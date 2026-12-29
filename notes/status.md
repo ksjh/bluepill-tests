@@ -11,11 +11,9 @@ As of 2026-12-29.
 
 **Chips that pass all checks**
 
-- Where is the limit with 2 wait states? The first and third EstarDyn had wrong reads at
-  104 MHz, but not at 96 MHz. The second one had them at 110 MHz, but not at 100 MHz. The
+- Where is the limit with 2 wait states? The first EstarDyn had wrong reads at 104 MHz, but
+  not at 96 MHz. The second one had them at 110 MHz, but not at 100 MHz. The
   old Blue Pill had none at 104 MHz, the highest step with this setting.
-- Why does the third EstarDyn crash at 120 MHz with 3 wait states? bluepill-speed would show
-  whether the CPU, the RAM or the flash is the limit.
 - How much lower are the limits when the chip is warm?
 - The first EstarDyn reported NO CLOCK in one run: the crystal or the PLL did not start. It
   did not happen again. The current version of bluepill-flash says which one it was.
