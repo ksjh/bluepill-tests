@@ -51,10 +51,11 @@ slightly different CoreMark results.
 
 | Board | bluepill-id | Flash, 2 wait states | Flash, 3 wait states |
 |---|---|---|---|
-| EstarDyn, new | passes all checks | 96 MHz, wrong reads at 104 MHz | 120 MHz |
+| First EstarDyn | passes all checks | 96 MHz, wrong reads at 104 MHz | 120 MHz |
 | Second EstarDyn | passes all checks | 100 MHz, wrong reads at 110 MHz | 110 MHz, with CoreMark 120 MHz |
 | Third EstarDyn | passes all checks | not tested | not tested |
-| HZWDONE, PCB marking V218/936 | not an ST chip according to these checks, probably a 2514F062 | 256 MHz with CoreMark, stricter test not done | not tested, wait states have no effect |
+| First HZWDONE, PCB marking V218/936 | not an ST chip according to these checks, probably a 2514F062 | 256 MHz with CoreMark, stricter test not done | not tested, wait states have no effect |
+| Second HZWDONE | the same result as the first | not tested | not tested |
 
 All EstarDyn boards come from the AliExpress shop of that name. There is also a shop called
 Eastardyn with the same logo and similar products. Whether its boards are the same is not
@@ -71,7 +72,9 @@ other chips, so check your own.
   wrongly on the first EstarDyn, although CoreMark passed.
 - **The three EstarDyn boards have the same boot loader.** Behind it, each chip has its own
   values, which look like an undocumented factory calibration of the temperature sensor.
-- **The HZWDONE board ran at 256 MHz for 95 h** without errors in the flash, RAM and timer
+- **The HZWDONE boards have twice the RAM they show.** After unlocking, 64 KiB instead of 32
+  worked on the board tested, plus 1 KiB elsewhere.
+- **The first HZWDONE board ran at 256 MHz for 95 h** without errors in the flash, RAM and timer
   tests. The flash test there was CoreMark, not the stricter one.
 
 Details are in the README of each directory. Open questions: [notes/status.md](notes/status.md).

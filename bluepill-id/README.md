@@ -175,10 +175,11 @@ Other boards of the same name may carry other chips.
 
 | Board | CPUID | ROM table | Flash / RAM | IDCODE | UID | Priority bits | Boot ROM CRC-32 |
 |---|---|---|---|---|---|---|---|
-| EstarDyn, new board, passes all checks | `0x411FC231` | `0x00000A0410` | 128 / 20 KiB | 0 | unique, lot code as text | 4 | `0xBA7221E9` |
+| First EstarDyn, passes all checks | `0x411FC231` | `0x00000A0410` | 128 / 20 KiB | 0 | unique, lot code as text | 4 | `0xBA7221E9` |
 | Second EstarDyn, same lot code, marked `MYS 877`, passes all checks | `0x411FC231` | `0x00000A0410` | 128 / 20 KiB | 0 | unique, lot code as text | 4 | `0x7B399735` |
 | Third EstarDyn, same lot code, marked `992KA 95`, `MYS 877`, passes all checks | `0x411FC231` | `0x00000A0410` | 128 / 20 KiB | 0 | unique, lot code as text | 4 | `0x7E0886A7` |
-| HZWDONE, PCB marking V218/936 | `0x412FC230` | `0x00000A0410` (copies ST) | 128 / 32 KiB | `0x20030410` | zero | not measured yet | `0xF95C9F8B` |
+| First HZWDONE, PCB marking V218/936 | `0x412FC230` | `0x00000A0410` (copies ST) | 128 / 32 KiB | `0x20030410` | zero | not measured yet | `0xF95C9F8B` |
+| Second HZWDONE | `0x412FC230` | `0x00000A0410` (copies ST) | 128 / 32 KiB, 64 + 1 KiB after unlocking | `0x20030410` | zero | 4 | `0xF95C9F8B` |
 
 The marking `MYS 877` on the second and third EstarDyn is odd: ST's date codes consist of the
 last digit of the year and the week, and there is no week 77. The chips may have been
@@ -207,20 +208,21 @@ The factory values look like calibration data, as ST documents them for newer se
 
 This is a guess from their size. ST describes no such values for the STM32F1 series.
 
-The HZWDONE board probably carries the chip known as 2514F062: published reports
+The HZWDONE boards probably carry the chip known as 2514F062: published reports
 describe 128 KiB flash, 32 KiB RAM and a zero UID. The chip type is not
 confirmed.
 
 ## Limits
 
-- All checks have run on three chips that pass and one that does not.
+- All checks have run on three chips that pass and two that do not.
 - "Genuine" means that all checks passed. "Fake" means that the chip is not a C8/CB made
   by ST, whatever its marking says.
 - It detects known clones. A chip that copies all these values would pass.
 - It cannot detect used or relabelled genuine ST chips.
 - Genuine low-density parts (C4/C6) also give the verdict `FAKE`, because they
   are not a C8/CB. The report then names them as a likely ST low-density part.
-- The hidden RAM test has only run on simulated chips so far.
+- The hidden RAM test has run on one board. Every word was right, but nobody knows why the
+  vendor locked this RAM.
 - The HIL version has run on one test bench, its flash test on one board. The watchdog that
   ends a test that hangs has only been needed on simulated chips so far.
 

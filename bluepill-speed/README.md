@@ -194,7 +194,7 @@ makes the flash slower (3: +73 %, 7: +226 %). With 3 wait states, code runs from
 flash up to 120 MHz (CoreMark 146.6 at 104 MHz, 169.2 at 120 MHz). A long run of
 15 min at 104 MHz with 2 wait states had no errors, but it does not read erased flash. The 32.768 kHz crystal of this board loses pulses.
 
-HZWDONE board (PCB marking V218/936), probably a 2514F062, 8 MHz crystal:
+First HZWDONE board (PCB marking V218/936), probably a 2514F062, 8 MHz crystal:
 
 | Clock | CoreMark flash | per MHz | CoreMark RAM | per MHz |
 |---|---|---|---|---|
