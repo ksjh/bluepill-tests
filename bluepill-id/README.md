@@ -179,7 +179,7 @@ Other boards of the same name may carry other chips.
 | Second EstarDyn, same lot code, marked `MYS 877`, passes all checks | `0x411FC231` | `0x00000A0410` | 128 / 20 KiB | 0 | unique, lot code as text | 4 | `0x7B399735` |
 | Third EstarDyn, same lot code, marked `992KA 95`, `MYS 877`, passes all checks | `0x411FC231` | `0x00000A0410` | 128 / 20 KiB | 0 | unique, lot code as text | 4 | `0x7E0886A7` |
 | First HZWDONE, PCB marking V218/936 | `0x412FC230` | `0x00000A0410` (copies ST) | 128 / 32 KiB | `0x20030410` | zero | not measured yet | `0xF95C9F8B` |
-| Second HZWDONE, marked `STM32 F103C8T6`, `992KA 95`, `MYS 507` and with the ST logo | `0x412FC230` | `0x00000A0410` (copies ST) | 128 / 32 KiB, 64 + 1 KiB after unlocking | `0x20030410` | zero | 4 | `0xF95C9F8B` |
+| Second HZWDONE, PCB marking V218/936 again, marked `STM32 F103C8T6`, `992KA 95`, `MYS 507` and with the ST logo | `0x412FC230` | `0x00000A0410` (copies ST) | 128 / 32 KiB, 64 + 1 KiB after unlocking | `0x20030410` | zero | 4 | `0xF95C9F8B` |
 
 The marking `MYS 877` on the second and third EstarDyn is odd: ST's date codes consist of the
 last digit of the year and the week, and there is no week 77. The chips may have been

@@ -55,7 +55,7 @@ slightly different CoreMark results.
 | Second EstarDyn | passes all checks | 100 MHz, wrong reads at 110 MHz | 110 MHz, with CoreMark 120 MHz |
 | Third EstarDyn | passes all checks | not tested | not tested |
 | First HZWDONE, PCB marking V218/936 | not an ST chip according to these checks, probably a 2514F062 | 256 MHz with CoreMark, stricter test not done | not tested, wait states have no effect |
-| Second HZWDONE | the same result as the first | not tested | not tested |
+| Second HZWDONE, PCB marking V218/936 | the same result as the first | not tested | not tested |
 
 All EstarDyn boards come from the AliExpress shop of that name. There is also a shop called
 Eastardyn with the same logo and similar products. Whether its boards are the same is not
