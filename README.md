@@ -51,9 +51,8 @@ slightly different CoreMark results.
 
 | Board | bluepill-id | Flash, 2 wait states | Flash, 3 wait states |
 |---|---|---|---|
-| Older Blue Pill, STM32F103C8T6 | passes all checks | 104 MHz with CoreMark, stricter test not done | 120 MHz with CoreMark, stricter test not done |
 | EstarDyn, new | passes all checks | 96 MHz, wrong reads at 104 MHz | 120 MHz |
-| Second EstarDyn | passes all checks | 100 MHz, wrong reads at 110 MHz | 110 MHz, not tested higher |
+| Second EstarDyn | passes all checks | 100 MHz, wrong reads at 110 MHz | 110 MHz, with CoreMark 120 MHz |
 | Third EstarDyn | passes all checks | not tested | not tested |
 | HZWDONE, PCB marking V218/936 | not an ST chip according to these checks, probably a 2514F062 | 256 MHz with CoreMark, stricter test not done | not tested, wait states have no effect |
 
@@ -64,7 +63,7 @@ known.
 These are the highest clocks without errors. The next boards of the same name may carry
 other chips, so check your own.
 
-- **3 flash wait states work on the three boards tested with an apparently genuine chip.**
+- **3 flash wait states work on the two boards tested with an apparently genuine chip.**
   ST lists the setting as reserved.
 - **100 MHz with 2 wait states has little margin.** The first EstarDyn had wrong reads at
   104 MHz, the second one at 110 MHz. With 3 wait states there were none up to 110 MHz on both.

@@ -166,9 +166,8 @@ Other boards of the same name may carry other chips.
 
 | Board | CPUID | ROM table | Flash / RAM | IDCODE | UID | Priority bits | Boot ROM CRC-32 |
 |---|---|---|---|---|---|---|---|
-| Older Blue Pill, marked STM32F103C8T6, date code probably 827 (week 27, 2018), passes all checks | `0x411FC231` | `0x00000A0410` | 128 / 20 KiB | 0 | unique | 4 | `0x7B399735` |
 | EstarDyn, new board, passes all checks | `0x411FC231` | `0x00000A0410` | 128 / 20 KiB | 0 | unique, lot code as text | 4 | `0xBA7221E9` |
-| Second EstarDyn, same lot code, passes all checks | `0x411FC231` | `0x00000A0410` | 128 / 20 KiB | 0 | unique, lot code as text | 4 | `0x7B399735` |
+| Second EstarDyn, same lot code, marked STM32F103C8T6, date code probably 827 (week 27, 2018), passes all checks | `0x411FC231` | `0x00000A0410` | 128 / 20 KiB | 0 | unique, lot code as text | 4 | `0x7B399735` |
 | Third EstarDyn, same lot code, passes all checks | `0x411FC231` | `0x00000A0410` | 128 / 20 KiB | 0 | unique, lot code as text | 4 | `0x7E0886A7` |
 | HZWDONE, PCB marking V218/936 | `0x412FC230` | `0x00000A0410` (copies ST) | 128 / 32 KiB | `0x20030410` | zero | not measured yet | `0xF95C9F8B` |
 
@@ -197,7 +196,7 @@ confirmed.
 
 ## Limits
 
-- All checks have run on at least three chips that pass and one that does not.
+- All checks have run on three chips that pass and one that does not.
 - "Genuine" means that all checks passed. "Fake" means that the chip is not a C8/CB made
   by ST, whatever its marking says.
 - It detects known clones. A chip that copies all these values would pass.

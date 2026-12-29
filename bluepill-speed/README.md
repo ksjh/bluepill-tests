@@ -154,14 +154,14 @@ Highest clock at which the sweep passed, two boards that pass all checks of blue
 
 | Board | flash, 2 wait states | flash, 3 wait states | RAM | timers |
 |---|---|---|---|---|
-| Older Blue Pill | 104 MHz | 120 MHz | 120 MHz | 120 MHz |
-| EstarDyn, new board | 104 MHz | 120 MHz | 112 MHz | 120 MHz |
+| Second EstarDyn | 104 MHz | 120 MHz | 120 MHz | 120 MHz |
+| First EstarDyn | 104 MHz | 120 MHz | 112 MHz | 120 MHz |
 
 The wait states cost the same time on both boards. The CoreMark results differ by
 less than 1 %.
 
 **CoreMark is not strict enough for the flash.** Result of bluepill-flash on the
-EstarDyn, four runs with a power cycle in between:
+first EstarDyn, four runs with a power cycle in between:
 
 | Clock | Wait states | Result |
 |---|---|---|
@@ -174,10 +174,11 @@ At 104 MHz with 2 wait states, almost only erased flash was read wrongly: 16 to 
 2560 values that should be 0xFFFF, but at most 15 of 670000 values of written data.
 The first wrong value was always 0xFEFF. This explains why CoreMark passes: its code
 is written data. Erasing, writing and the stored data were right at every clock. The
-2 wait state column above is therefore too optimistic for the EstarDyn. The older board
-has not been checked with this test.
+2 wait state column above is therefore too optimistic. The second EstarDyn
+has not been checked with this test, but with the similar one of bluepill-id-hil: no errors
+at 100 MHz, wrong reads in every pass at 110 MHz.
 
-Details of the older Blue Pill (marked STM32F103C8T6):
+Details of the second EstarDyn (marked STM32F103C8T6):
 
 | Clock | CoreMark flash | per MHz | CoreMark RAM | per MHz |
 |---|---|---|---|---|
