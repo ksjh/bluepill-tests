@@ -31,8 +31,8 @@ contains 28 KiB of code, but the first 2 KiB, where every program has to start, 
 the board does nothing when it is switched on. The dump is not published here, because the
 program belongs to somebody else. What a look at the machine code shows:
 
-- **It looks like a production test.** About 45 single tests are called by number, and each
-  one sends back a result.
+- **It looks like a production test.** A table lists 58 single tests in 11 groups. They are called by
+  number and send back a result.
 - **Its author knew the chip well.** It uses the same undocumented registers and the same
   three keys as the clock routine of the 2514F062 template. This makes it even more likely
   that the chip is a 2514F062.
