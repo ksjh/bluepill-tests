@@ -195,12 +195,13 @@ Neither checksum shows whether a chip is genuine. They only tell boot loaders ap
 |---|---|---|
 | First EstarDyn | `0x46A2ED83` | 1740 1487 65535 1312 |
 | Second EstarDyn | `0x46A2ED83` (calculated) | 1712 1486 65535 1284 (calculated) |
-| Third EstarDyn | `0x46A2ED83` (calculated) | 1732 1487 65535 1304 (calculated) |
+| Third EstarDyn | `0x46A2ED83` | 1732 1487 65535 1304 |
 | Another board, with a chip ID that looks like ST's | `0x29D45BB7` | 65535 65535 65535 65535 |
 
-The rows without "calculated" come from a dump of the boot ROM. The others were calculated
-from the boot ROM checksum in the report: with the boot loader of the first board and these
-values, exactly that checksum comes out.
+The values of the first and third EstarDyn come from their reports, those of the last board
+from a dump of its boot ROM. Those of the second EstarDyn were calculated from its boot ROM
+checksum: with the same boot loader and these values, exactly that checksum comes out. The
+same calculation gave the right values for the third board before they were read.
 
 The factory values look like calibration data, as ST documents them for newer series:
 
