@@ -53,7 +53,7 @@ slightly different CoreMark results.
 |---|---|---|---|
 | First EstarDyn | passes all checks | 96 MHz, wrong reads at 104 MHz | 120 MHz |
 | Second EstarDyn | passes all checks | 100 MHz, wrong reads at 110 MHz | 110 MHz, with CoreMark 120 MHz |
-| Third EstarDyn | passes all checks | not tested | not tested |
+| Third EstarDyn | passes all checks | 96 MHz, wrong reads at 104 MHz | 112 MHz, crash at 120 MHz |
 | Old Blue Pill, seller unknown | passes all checks | 104 MHz, not tested higher | 120 MHz |
 | First HZWDONE, PCB marking V218/936 | not an ST chip according to these checks, probably a 2514F062 | 256 MHz with CoreMark, stricter test not done | not tested, wait states have no effect |
 | Second HZWDONE, PCB marking V218/936 | the same result as the first | 256 MHz | not tested, wait states have no effect |
@@ -65,12 +65,13 @@ known.
 These are the highest clocks without errors. The next boards of the same name may carry
 other chips, so check your own.
 
-- **3 flash wait states work on the three boards tested with an apparently genuine chip.**
+- **3 flash wait states work on the four boards tested with an apparently genuine chip.**
   ST lists the setting as reserved.
-- **100 MHz with 2 wait states has little margin.** The first EstarDyn had wrong reads at
-  104 MHz, the second one at 110 MHz. The old Blue Pill, with a
-  chip from another lot, had none at 104 MHz. With 3 wait states, there were none up to
-  110 MHz on all three.
+- **100 MHz with 2 wait states has little margin.** The first and third EstarDyn had wrong
+  reads at 104 MHz, the second one at 110 MHz. The old Blue Pill, with a chip from another lot, had
+  none at 104 MHz. With 3 wait states, there were none up to 110 MHz on all four.
+- **Too few wait states can go unnoticed.** At 104 MHz, the third EstarDyn did not crash, but
+  read almost everything wrongly, and in one of two runs it also wrote wrong data.
 - **CoreMark misses flash errors.** At 104 MHz with 2 wait states, erased flash was read
   wrongly on the first EstarDyn, although CoreMark passed.
 - **The three EstarDyn boards have the same boot loader.** Behind it, each chip has its own
