@@ -9,13 +9,16 @@ really on them.
 | Firmware | Question it answers |
 |---|---|
 | [bluepill-id](bluepill-id/) | Is this a genuine ST chip? Readable from the LED alone. |
-| bluepill-id-hil, in [bluepill-id](bluepill-id/) | The same for an automated test bench. Also checks an external 10 MHz clock, if the board has one instead of its 8 MHz crystal. |
+| bluepill-id-hil, in [bluepill-id](bluepill-id/) | The same for an automated test bench. Also checks an external 10 MHz clock, if the board has one instead of its 8 MHz crystal, and uses it to test the flash at 100 and 110 MHz. |
 | [bluepill-speed](bluepill-speed/) | How fast does the chip run before it fails? |
 | bluepill-longrun, in [bluepill-speed](bluepill-speed/) | Does it run at one clock for days without errors? |
 | bluepill-flash, in [bluepill-speed](bluepill-speed/) | Does it read, erase and write its flash correctly at high clocks? |
 
 They were written to find out which chips and clocks are suitable for
 [zqclock](https://github.com/ksjh/zqclock), but do not depend on it.
+
+The code and the documentation were written with an AI (Claude by Anthropic), which is why
+it appears as the author of the commits. The measurements were made by ksjh on real boards.
 
 **Clocks above 72 MHz are outside ST's specification.** Use test boards only. Flashing
 replaces the program on the board, so [read it first](notes/read-original-flash.md) if
