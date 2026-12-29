@@ -167,9 +167,13 @@ Other boards of the same name may carry other chips.
 | Board | CPUID | ROM table | Flash / RAM | IDCODE | UID | Priority bits | Boot ROM CRC-32 |
 |---|---|---|---|---|---|---|---|
 | EstarDyn, new board, passes all checks | `0x411FC231` | `0x00000A0410` | 128 / 20 KiB | 0 | unique, lot code as text | 4 | `0xBA7221E9` |
-| Second EstarDyn, same lot code, marked STM32F103C8T6, date code probably 827 (week 27, 2018), passes all checks | `0x411FC231` | `0x00000A0410` | 128 / 20 KiB | 0 | unique, lot code as text | 4 | `0x7B399735` |
-| Third EstarDyn, same lot code, passes all checks | `0x411FC231` | `0x00000A0410` | 128 / 20 KiB | 0 | unique, lot code as text | 4 | `0x7E0886A7` |
+| Second EstarDyn, same lot code, marked `MYS 877`, passes all checks | `0x411FC231` | `0x00000A0410` | 128 / 20 KiB | 0 | unique, lot code as text | 4 | `0x7B399735` |
+| Third EstarDyn, same lot code, marked `992KA 95`, `MYS 877`, passes all checks | `0x411FC231` | `0x00000A0410` | 128 / 20 KiB | 0 | unique, lot code as text | 4 | `0x7E0886A7` |
 | HZWDONE, PCB marking V218/936 | `0x412FC230` | `0x00000A0410` (copies ST) | 128 / 32 KiB | `0x20030410` | zero | not measured yet | `0xF95C9F8B` |
+
+The marking `MYS 877` on the second and third EstarDyn is odd: ST's date codes consist of the
+last digit of the year and the week, and there is no week 77. The chips may have been
+relabelled. The checks cannot detect that, they only show what is inside.
 
 The boot ROM checksum does not show whether a chip is genuine, and it can differ although the
 boot loader is the same. It also covers 8 bytes at `0x1FFFF7C8` that are not part of the
