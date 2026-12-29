@@ -54,6 +54,7 @@ slightly different CoreMark results.
 | First EstarDyn | passes all checks | 96 MHz, wrong reads at 104 MHz | 120 MHz |
 | Second EstarDyn | passes all checks | 100 MHz, wrong reads at 110 MHz | 110 MHz, with CoreMark 120 MHz |
 | Third EstarDyn | passes all checks | not tested | not tested |
+| Old Blue Pill, seller unknown | passes all checks | not tested | not tested |
 | First HZWDONE, PCB marking V218/936 | not an ST chip according to these checks, probably a 2514F062 | 256 MHz with CoreMark, stricter test not done | not tested, wait states have no effect |
 | Second HZWDONE, PCB marking V218/936 | the same result as the first | not tested | not tested |
 

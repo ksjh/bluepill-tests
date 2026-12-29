@@ -178,12 +178,14 @@ Other boards of the same name may carry other chips.
 | First EstarDyn, passes all checks | `0x411FC231` | `0x00000A0410` | 128 / 20 KiB | 0 | unique, lot code as text | 4 | `0xBA7221E9` |
 | Second EstarDyn, same lot code, marked `MYS 877`, passes all checks | `0x411FC231` | `0x00000A0410` | 128 / 20 KiB | 0 | unique, lot code as text | 4 | `0x7B399735` |
 | Third EstarDyn, same lot code, marked `992KA 95`, `MYS 877`, passes all checks | `0x411FC231` | `0x00000A0410` | 128 / 20 KiB | 0 | unique, lot code as text | 4 | `0x7E0886A7` |
+| Old Blue Pill, seller unknown, marked `GH21N 93`, `CHN 701`, passes all checks | `0x411FC231` | `0x00000A0410` | 128 / 20 KiB | 0 | unique, no lot code as text | 4 | `0x99DBAEA3` |
 | First HZWDONE, PCB marking V218/936 | `0x412FC230` | `0x00000A0410` (copies ST) | 128 / 32 KiB | `0x20030410` | zero | not measured yet | `0xF95C9F8B` |
 | Second HZWDONE, PCB marking V218/936 again, marked `STM32 F103C8T6`, `992KA 95`, `MYS 507` and with the ST logo | `0x412FC230` | `0x00000A0410` (copies ST) | 128 / 32 KiB, 64 + 1 KiB after unlocking | `0x20030410` | zero | 4 | `0xF95C9F8B` |
 
 The marking `MYS 877` on the second and third EstarDyn is odd: ST's date codes consist of the
 last digit of the year and the week, and there is no week 77. The chips may have been
-relabelled. The checks cannot detect that, they only show what is inside.
+relabelled. The checks cannot detect that, they only show what is inside. The code `701` of the
+old Blue Pill is a normal one: week 1, probably of 2017.
 
 **The marking does not show whether a chip is genuine.** The second HZWDONE board is not an ST
 chip according to these checks, but it carries the ST logo and the same line `992KA 95` as the
@@ -196,10 +198,10 @@ Neither checksum shows whether a chip is genuine. They only tell boot loaders ap
 | First EstarDyn | `0x46A2ED83` | 1740 1487 65535 1312 |
 | Second EstarDyn | `0x46A2ED83` (calculated) | 1712 1486 65535 1284 (calculated) |
 | Third EstarDyn | `0x46A2ED83` | 1732 1487 65535 1304 |
-| Another board, with a chip ID that looks like ST's | `0x29D45BB7` | 65535 65535 65535 65535 |
+| Old Blue Pill | `0x29D45BB7` | 65535 65535 65535 65535 |
 
-The values of the first and third EstarDyn come from their reports, those of the last board
-from a dump of its boot ROM. Those of the second EstarDyn were calculated from its boot ROM
+The values of the first and third EstarDyn and of the old Blue Pill come from
+their reports. Those of the second EstarDyn were calculated from its boot ROM
 checksum: with the same boot loader and these values, exactly that checksum comes out. The
 same calculation gave the right values for the third board before they were read.
 
@@ -219,7 +221,7 @@ confirmed.
 
 ## Limits
 
-- All checks have run on three chips that pass and two that do not.
+- All checks have run on four chips that pass and two that do not.
 - "Genuine" means that all checks passed. "Fake" means that the chip is not a C8/CB made
   by ST, whatever its marking says.
 - It detects known clones. A chip that copies all these values would pass.
