@@ -169,11 +169,27 @@ Other boards of the same name may carry other chips.
 | Older Blue Pill, marked STM32F103C8T6, date code probably 827 (week 27, 2018), passes all checks | `0x411FC231` | `0x00000A0410` | 128 / 20 KiB | 0 | unique | 4 | `0x7B399735` |
 | EstarDyn, new board, passes all checks | `0x411FC231` | `0x00000A0410` | 128 / 20 KiB | 0 | unique, lot code as text | 4 | `0xBA7221E9` |
 | Second EstarDyn, same lot code, passes all checks | `0x411FC231` | `0x00000A0410` | 128 / 20 KiB | 0 | unique, lot code as text | 4 | `0x7B399735` |
+| Third EstarDyn, same lot code, passes all checks | `0x411FC231` | `0x00000A0410` | 128 / 20 KiB | 0 | unique, lot code as text | 4 | `0x7E0886A7` |
 | HZWDONE, PCB marking V218/936 | `0x412FC230` | `0x00000A0410` (copies ST) | 128 / 32 KiB | `0x20030410` | zero | not measured yet | `0xF95C9F8B` |
 
-The boot ROM checksum does not show whether a chip is genuine: genuine chips have
-different versions, even with the same lot code. Another board, with a chip ID that looks like ST's, has
-`0x99DBAEA3`.
+The boot ROM checksum does not show whether a chip is genuine, and it can differ although the
+boot loader is the same. It also covers 8 bytes at `0x1FFFF7C8` that are not part of the
+boot loader. On the first EstarDyn, they contain values that look like calibration data:
+
+| Address | First | Second | Third | Probable meaning |
+|---|---|---|---|---|
+| `0x1FFFF7C8` | 1740 | 1712 | 1732 | Temperature sensor at room temperature |
+| `0x1FFFF7CA` | 1487 | 1486 | 1487 | Internal reference voltage, 1.2 V at 3.3 V supply |
+| `0x1FFFF7CC` | blank | blank | blank | |
+| `0x1FFFF7CE` | 1312 | 1284 | 1304 | Temperature sensor 80 degrees warmer |
+
+Only the first column was read from the chip. The other two were calculated: with these
+values and the boot loader of the first board, exactly the reported checksums come out. So
+all three have the same boot loader. ST's documents for the F103 do not seem to mention
+these values, and their meaning is a guess from their size.
+
+Another board, with a chip ID that looks like ST's, has `0x99DBAEA3`. Its boot loader
+really is a different one, and the 8 bytes are blank.
 
 The HZWDONE board probably carries the chip known as 2514F062: published reports
 describe 128 KiB flash, 32 KiB RAM and a zero UID. The chip type is not
@@ -181,7 +197,7 @@ confirmed.
 
 ## Limits
 
-- All checks have run on three chips that pass and one that does not.
+- All checks have run on at least three chips that pass and one that does not.
 - "Genuine" means that all checks passed. "Fake" means that the chip is not a C8/CB made
   by ST, whatever its marking says.
 - It detects known clones. A chip that copies all these values would pass.

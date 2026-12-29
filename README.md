@@ -54,9 +54,10 @@ slightly different CoreMark results.
 | Older Blue Pill, STM32F103C8T6 | passes all checks | 104 MHz with CoreMark, stricter test not done | 120 MHz with CoreMark, stricter test not done |
 | EstarDyn, new | passes all checks | 96 MHz, wrong reads at 104 MHz | 120 MHz |
 | Second EstarDyn | passes all checks | 100 MHz, wrong reads at 110 MHz | 110 MHz, not tested higher |
+| Third EstarDyn | passes all checks | not tested | not tested |
 | HZWDONE, PCB marking V218/936 | not an ST chip according to these checks, probably a 2514F062 | 256 MHz with CoreMark, stricter test not done | not tested, wait states have no effect |
 
-Both EstarDyn boards come from the AliExpress shop of that name. There is also a shop called
+All EstarDyn boards come from the AliExpress shop of that name. There is also a shop called
 Eastardyn with the same logo and similar products. Whether its boards are the same is not
 known.
 
@@ -65,12 +66,13 @@ other chips, so check your own.
 
 - **3 flash wait states work on the three boards tested with an apparently genuine chip.**
   ST lists the setting as reserved.
-- **100 MHz with 2 wait states has little margin.** One EstarDyn had wrong reads at 104 MHz,
-  the other at 110 MHz. With 3 wait states there were none up to 110 MHz on both.
+- **100 MHz with 2 wait states has little margin.** The first EstarDyn had wrong reads at
+  104 MHz, the second one at 110 MHz. With 3 wait states there were none up to 110 MHz on both.
 - **CoreMark misses flash errors.** At 104 MHz with 2 wait states, erased flash was read
-  wrongly on the EstarDyn, although CoreMark passed.
-- **The boot ROM checksum does not prove a genuine chip.** Two EstarDyn boards
-  whose chips carry the same lot code have different ones.
+  wrongly on the first EstarDyn, although CoreMark passed.
+- **The boot ROM checksum does not prove a genuine chip.** The three EstarDyn
+  boards have different ones although their boot loader is the same, because the checksum
+  also covers a few values that differ from chip to chip.
 - **The HZWDONE board ran at 256 MHz for 95 h** without errors in the flash, RAM and timer
   tests. The flash test there was CoreMark, not the stricter one.
 
