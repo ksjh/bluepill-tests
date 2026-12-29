@@ -171,7 +171,11 @@ first EstarDyn, four runs with a power cycle in between:
 | 104 MHz | 2 | wrong reads in every pass over the whole flash |
 | 104, 112 and 120 MHz | 3 | no errors |
 
-At 104 MHz with 2 wait states, almost only erased flash was read wrongly: 16 to 19 of
+The old Blue Pill, with a chip from another lot, passed the same test at every step, also at
+104 MHz with 2 wait states. The data written at 120 MHz was still right after the power had
+been off. Erasing a page took 21.9 ms, writing 16 bits 53 us.
+
+On the first EstarDyn, at 104 MHz with 2 wait states, almost only erased flash was read wrongly: 16 to 19 of
 2560 values that should be 0xFFFF, but at most 15 of 670000 values of written data.
 The first wrong value was always 0xFEFF. This explains why CoreMark passes: its code
 is written data. Erasing, writing and the stored data were right at every clock. The
@@ -236,7 +240,8 @@ cycles as at 72 and 104 MHz.
 
 ## Limits
 
-- bluepill-flash has run on two boards so far, the first EstarDyn and the second HZWDONE.
+- bluepill-flash has run on three boards so far: the first EstarDyn, the old Blue Pill and
+  the second HZWDONE.
 - bluepill-speed has run on three boards, bluepill-longrun on two.
 - The detection of CPU pauses has only been confirmed on simulated chips.
 - A sweep takes only a few seconds per step and does not prove stability.
