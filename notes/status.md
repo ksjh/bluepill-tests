@@ -1,12 +1,15 @@
 # Open questions
 
-As of 2026-12-28.
+As of 2026-12-29.
 
 **2514F062 (HZWDONE board)**
 
 - Does it erase 1 KiB or 4 KiB of flash at once? bluepill-flash will show it.
 - How many interrupt priority bits does it have, and does the hidden RAM work?
-- What is the result of a long run at 256 MHz with the current version? (running)
+- Does its flash pass the strict test of bluepill-flash at 256 MHz? The long run of 95 h
+  used CoreMark, which can miss errors.
+- Why did the timer test of an older version report up to +206 counts on TIM1? The current
+  version found nothing in 95 h.
 - What was the original program on the board?
 
 **Chips that pass all checks**

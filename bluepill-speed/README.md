@@ -204,10 +204,19 @@ No errors up to 256 MHz, the highest step. Both timers count at the CPU clock an
 lose no counts (TIM1 +0..+4, TIM2 -2..+0 at every step). Two flash wait states
 cost 0.0 %. The 32.768 kHz crystal did not start.
 
-Long run at 256 MHz, 20 h: 2229 rounds of the flash and RAM tests without an error.
-The timer test of that firmware version failed in every round with a deviation of
-up to +206 counts on TIM1 only. The likely cause is a CPU pause between two reads,
-which the test did not recognise at that time.
+Long run at 256 MHz, 95 h (almost 4 days), started by power-on:
+
+| | Result |
+|---|---|
+| Rounds | 10405, no errors in the flash, RAM and timer tests |
+| Timers | TIM1 +0..+0, TIM2 +0..+1 counts, no CPU pauses |
+| Chip temperature | 23.7 °C at the start, then 22.1 to 40.2 °C (uncalibrated) |
+| Supply | 3280 to 3366 mV |
+
+An earlier long run of 20 h had no errors in the flash and RAM tests either, but its timer
+test failed in every round, with up to +206 counts on TIM1 only. That did not happen again
+with the current version, which repeats timer reads that take too long. It did not have to
+repeat a single one, so the cause of the old deviation is not known.
 
 ## Limits
 

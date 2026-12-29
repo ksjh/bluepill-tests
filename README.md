@@ -68,7 +68,8 @@ other chips, so check your own.
   wrongly on the EstarDyn, although CoreMark passed.
 - **The boot ROM checksum does not prove a genuine chip.** Two EstarDyn boards
   whose chips carry the same lot code have different ones.
-- **The HZWDONE board ran at 256 MHz for 20 h** without errors in the flash and RAM tests.
+- **The HZWDONE board ran at 256 MHz for 95 h** without errors in the flash, RAM and timer
+  tests. The flash test there was CoreMark, not the stricter one.
 
 Details are in the README of each directory. Open questions: [notes/status.md](notes/status.md).
 
