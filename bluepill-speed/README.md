@@ -220,9 +220,23 @@ test failed in every round, with up to +206 counts on TIM1 only. That did not ha
 with the current version, which repeats timer reads that take too long. It did not have to
 repeat a single one, so the cause of the old deviation is not known.
 
+Second HZWDONE board, bluepill-flash, 8 MHz crystal, without wait states:
+
+| Clock | Errors | Erasing 1 KiB | Writing 16 bits | Passes over the flash in 1 s |
+|---|---|---|---|---|
+| 72 MHz | 0 | 12.9 ms | 35.7 us | 101 |
+| 104 MHz | 0 | 13.5 ms | 35.1 us | 146 |
+| 200 MHz | 0 | 12.7 ms | 35.0 us | 185 |
+| 256 MHz | 0 | 13.5 ms | 34.7 us | 237 |
+
+The data written at 256 MHz was still right after the power had been off. The chip erases
+1 KiB at once, like a genuine STM32F103C8: the neighbouring pages in the same 4 KiB kept
+their data. From 200 MHz on, reading the flash as data takes about 1.5 times as many clock
+cycles as at 72 and 104 MHz.
+
 ## Limits
 
-- bluepill-flash has run on one board so far, the first EstarDyn.
+- bluepill-flash has run on two boards so far, the first EstarDyn and the second HZWDONE.
 - bluepill-speed has run on three boards, bluepill-longrun on two.
 - The detection of CPU pauses has only been confirmed on simulated chips.
 - A sweep takes only a few seconds per step and does not prove stability.

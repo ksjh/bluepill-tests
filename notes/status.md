@@ -4,9 +4,8 @@ As of 2026-12-29.
 
 **2514F062 (HZWDONE boards)**
 
-- Does it erase 1 KiB or 4 KiB of flash at once? bluepill-flash will show it.
-- Does its flash pass the strict test of bluepill-flash at 256 MHz? The long run of 95 h
-  used CoreMark, which can miss errors.
+- Does its flash also pass the strict test of bluepill-flash at 256 MHz for hours? So far it
+  has passed it for a few seconds. The long run of 95 h used CoreMark, which can miss errors.
 - Why did the timer test of an older version report up to +206 counts on TIM1? The current
   version found nothing in 95 h.
 
@@ -37,8 +36,7 @@ program belongs to somebody else. What a look at the machine code shows:
   three keys as the clock routine of the 2514F062 template. This makes it even more likely
   that the chip is a 2514F062.
 - **It tests the flash** by erasing, writing and reading 1 KiB each at 64, 68, 72 and 76 KiB,
-  15 times. The last test patterns are still there. The distance of 4 KiB fits a chip that
-  erases 4 KiB at once, but does not prove it.
+  15 times. The last test patterns are still there.
 - **It can write 12 bytes into a hidden area** and read them back, through a function in the
   chip's ROM. That is the size of a unique ID. If it is one, the chip could have a UID, but on
   these boards it was left at zero. This is a guess.

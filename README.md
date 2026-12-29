@@ -56,7 +56,7 @@ slightly different CoreMark results.
 | Third EstarDyn | passes all checks | not tested | not tested |
 | Old Blue Pill, seller unknown | passes all checks | not tested | not tested |
 | First HZWDONE, PCB marking V218/936 | not an ST chip according to these checks, probably a 2514F062 | 256 MHz with CoreMark, stricter test not done | not tested, wait states have no effect |
-| Second HZWDONE, PCB marking V218/936 | the same result as the first | not tested | not tested |
+| Second HZWDONE, PCB marking V218/936 | the same result as the first | 256 MHz | not tested, wait states have no effect |
 
 All EstarDyn boards come from the AliExpress shop of that name. There is also a shop called
 Eastardyn with the same logo and similar products. Whether its boards are the same is not
@@ -76,7 +76,8 @@ other chips, so check your own.
 - **The HZWDONE boards have twice the RAM they show.** After unlocking, 64 KiB instead of 32
   worked on the board tested, plus 1 KiB elsewhere.
 - **The first HZWDONE board ran at 256 MHz for 95 h** without errors in the flash, RAM and timer
-  tests. The flash test there was CoreMark, not the stricter one.
+  tests. The flash test there was CoreMark. The second board passed the stricter one, which
+  takes only a few seconds, also at 256 MHz.
 
 Details are in the README of each directory. Open questions: [notes/status.md](notes/status.md).
 
