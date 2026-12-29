@@ -77,7 +77,8 @@ About 1536 errors in "neigh" mean that the chip erases 4 KiB at once instead of
 1 KiB.
 
 **Then switch the power off and on again.** The line "old data" now shows if the data
-survived. This proves that it was in the flash and not only in a RAM copy.
+survived. This proves that it was in the flash and not only in a RAM copy. If the last run
+ended in a crash while writing, some wrong values are normal here.
 
 Only 0x0800F000 to 0x0800FFFF is written, and each page is erased 4 to 18 times per
 run. The code runs from flash, as in most programs.
@@ -175,8 +176,18 @@ The old Blue Pill, with a chip from another lot, passed the same test at every s
 104 MHz with 2 wait states. The data written at 120 MHz was still right after the power had
 been off. Erasing a page took 21.9 ms, writing 16 bits 53 us.
 
-On the first EstarDyn, at 104 MHz with 2 wait states, almost only erased flash was read wrongly: 16 to 19 of
-2560 values that should be 0xFFFF, but at most 15 of 670000 values of written data.
+The third EstarDyn did worse than the first:
+
+- **104 MHz with 2 wait states:** every single value was wrong, also when it was read again at
+  8 MHz after the reset. So wrong data had really been written, although the program did not
+  crash. Probably the chip read constants in its own program wrongly. Erased flash returned
+  0xF7FF instead of 0xFFFF.
+- **104 and 112 MHz with 3 wait states:** no errors.
+- **120 MHz with 3 wait states:** the CPU reported an error while writing. Whether the flash or
+  the CPU is too slow there is not known.
+
+On the first EstarDyn, at 104 MHz with 2 wait states, almost only erased flash was read
+wrongly: 16 to 19 of 2560 values that should be 0xFFFF, but at most 15 of 670000 values of written data.
 The first wrong value was always 0xFEFF. This explains why CoreMark passes: its code
 is written data. Erasing, writing and the stored data were right at every clock. The
 2 wait state column above is therefore too optimistic. The second EstarDyn
@@ -240,8 +251,8 @@ cycles as at 72 and 104 MHz.
 
 ## Limits
 
-- bluepill-flash has run on three boards so far: the first EstarDyn, the old Blue Pill and
-  the second HZWDONE.
+- bluepill-flash has run on four boards so far: the first and third EstarDyn, the old Blue
+  Pill and the second HZWDONE.
 - bluepill-speed has run on three boards, bluepill-longrun on two.
 - The detection of CPU pauses has only been confirmed on simulated chips.
 - A sweep takes only a few seconds per step and does not prove stability.
