@@ -37,12 +37,18 @@ For the report, connect a 3.3 V USB serial adapter: PA9 to RX, GND to GND,
 | Cortex-M4 instructions (DSP, FPU) | Not supported | Fake |
 | DBGMCU_IDCODE read by software | 0 (ST erratum) | Unsure |
 
-UID, a CRC-32 of the boot ROM (first 0x7D0 bytes), and whether flash above
+UID, two checksums of the boot ROM, and whether flash above
 64 KiB is readable are reported but do not affect the verdict. The clone name in
 the report is only a guess.
 
 The report also shows:
 
+- **boot code:** a CRC-32 of ST's boot loader, the first `0x7C8` bytes from `0x1FFFF000`. The
+  same number means the same boot loader.
+- **factory:** the four 16-bit values behind it, which differ from chip to chip. 65535 means
+  blank. See [Measured chips](#measured-chips).
+- **boot ROM:** a CRC-32 of both together, `0x7D0` bytes. It is only useful to recognise a
+  2514F062, which has `0xF95C9F8B`. On genuine chips, it differs from chip to chip.
 - **priorities:** how many interrupt priority bits the chip has. ST has 4. With 3
   bits, priorities 0 and 1 are the same level, so use 0, 2, 4 ... for code that
   must run on both.
@@ -86,12 +92,15 @@ INFO;flash_110mhz_ws3;passes=10,bad=0
 INFO;debugger;off
 INFO;uid;0123456789ABCDEF01234567
 INFO;boot_rom_crc;0x7B399735
+INFO;boot_code_crc;0x46A2ED83
+INFO;factory_values;1712,1486,65535,1284
 INFO;priority_bits;4
 INFO;verdict;GENUINE
 STATUS: OK
 ```
 
-(A real report of the second EstarDyn board, 2026-12-28. Only the uid is made up.)
+(A real report of the second EstarDyn board, 2026-12-28. The uid is made up. `boot_code_crc` and
+`factory_values` were added to the firmware later, and are calculated here.)
 
 - **`CHECK;<name>;<result>;<value>`**: the result is `PASS`, `FAIL` or `UNCLEAR`.
 - **`INFO;<name>;<value>`**: measured, but not judged. New names may be added.
@@ -175,24 +184,28 @@ The marking `MYS 877` on the second and third EstarDyn is odd: ST's date codes c
 last digit of the year and the week, and there is no week 77. The chips may have been
 relabelled. The checks cannot detect that, they only show what is inside.
 
-The boot ROM checksum does not show whether a chip is genuine, and it can differ although the
-boot loader is the same. It also covers 8 bytes at `0x1FFFF7C8` that are not part of the
-boot loader. On the first EstarDyn, they contain values that look like calibration data:
+Neither checksum shows whether a chip is genuine. They only tell boot loaders apart:
 
-| Address | First | Second | Third | Probable meaning |
-|---|---|---|---|---|
-| `0x1FFFF7C8` | 1740 | 1712 | 1732 | Temperature sensor at room temperature |
-| `0x1FFFF7CA` | 1487 | 1486 | 1487 | Internal reference voltage, 1.2 V at 3.3 V supply |
-| `0x1FFFF7CC` | blank | blank | blank | |
-| `0x1FFFF7CE` | 1312 | 1284 | 1304 | Temperature sensor 80 degrees warmer |
+| Board | boot code | factory |
+|---|---|---|
+| First EstarDyn | `0x46A2ED83` | 1740 1487 65535 1312 |
+| Second EstarDyn | `0x46A2ED83` (calculated) | 1712 1486 65535 1284 (calculated) |
+| Third EstarDyn | `0x46A2ED83` (calculated) | 1732 1487 65535 1304 (calculated) |
+| Another board, with a chip ID that looks like ST's | `0x29D45BB7` | 65535 65535 65535 65535 |
 
-Only the first column was read from the chip. The other two were calculated: with these
-values and the boot loader of the first board, exactly the reported checksums come out. So
-all three have the same boot loader. ST's documents for the F103 do not seem to mention
-these values, and their meaning is a guess from their size.
+The rows without "calculated" come from a dump of the boot ROM. The others were calculated
+from the boot ROM checksum in the report: with the boot loader of the first board and these
+values, exactly that checksum comes out.
 
-Another board, with a chip ID that looks like ST's, has `0x99DBAEA3`. Its boot loader
-really is a different one, and the 8 bytes are blank.
+The factory values look like calibration data, as ST documents them for newer series:
+
+1. temperature sensor at room temperature
+2. internal reference voltage: 1487 means 1.2 V with a 3.3 V supply
+3. blank
+4. temperature sensor about 80 degrees warmer. The difference to the first value is 428 on
+   all three boards, so it was probably calculated and not measured.
+
+This is a guess from their size. ST describes no such values for the STM32F1 series.
 
 The HZWDONE board probably carries the chip known as 2514F062: published reports
 describe 128 KiB flash, 32 KiB RAM and a zero UID. The chip type is not

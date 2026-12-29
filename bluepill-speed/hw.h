@@ -146,7 +146,8 @@
 #define SCB_AIRCR REG32(0xE000ED0Cu)
 #define SCB_AIRCR_RESET 0x05FA0004u
 
-// ST's boot loader area. The CRC covers the same range as in bluepill-id.
+// ST's boot loader and a few values that differ from chip to chip. Only used to
+// recognise the 2514F062. Same range as "boot ROM" in bluepill-id.
 #define SYSTEM_ROM_ADDRESS 0x1FFFF000u
 #define SYSTEM_ROM_CRC_BYTES 0x7D0u
 

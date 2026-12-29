@@ -358,6 +358,22 @@ def test_flash_check():
     assert all(text.count(line) == 2 for line in fine)
 
 
+def test_boot_code():
+    """The second checksum must not depend on the values behind the code."""
+    for crc in (0x7B399735, 0xBA7221E9):
+        rom = rom_with_crc(crc)
+        code = f"0x{zlib.crc32(rom[:0x7C8]):08X}"
+        values = [str(v) for v in struct.unpack("<4H", rom[0x7C8:0x7D0])]
+        text = run_hil(lambda seconds: 10e6, crc=crc)
+        check("boot code, HIL", text, f"INFO;boot_rom_crc;0x{crc:08X}\r\n",
+              f"INFO;boot_code_crc;{code}\r\n",
+              f"INFO;factory_values;{','.join(values)}\r\n")
+        text, *_ = run(crc=crc)
+        check("boot code", text, f"boot ROM   CRC-32 0x{crc:08X}\r\n",
+              f"boot code  CRC-32 {code}\r\n",
+              f"factory    {' '.join(values)}\r\n")
+
+
 def check(name, report, *expected):
     missing = [e for e in expected if e not in report]
     print("FAIL" if missing else "ok  ", name)
@@ -378,4 +394,5 @@ if __name__ == "__main__":
     check("other chip", text, "VERDICT: FAKE")
     assert "hidden RAM" not in text and not touched, "must not be unlocked"
     test_hil()
+    test_boot_code()
     test_flash_check()

@@ -69,9 +69,8 @@ other chips, so check your own.
   104 MHz, the second one at 110 MHz. With 3 wait states there were none up to 110 MHz on both.
 - **CoreMark misses flash errors.** At 104 MHz with 2 wait states, erased flash was read
   wrongly on the first EstarDyn, although CoreMark passed.
-- **The boot ROM checksum does not prove a genuine chip.** The three EstarDyn
-  boards have different ones although their boot loader is the same, because the checksum
-  also covers a few values that differ from chip to chip.
+- **The three EstarDyn boards have the same boot loader.** Behind it, each chip has its own
+  values, which look like an undocumented factory calibration of the temperature sensor.
 - **The HZWDONE board ran at 256 MHz for 95 h** without errors in the flash, RAM and timer
   tests. The flash test there was CoreMark, not the stricter one.
 

@@ -90,7 +90,8 @@ With an 8 MHz crystal, the steps are 64, 72, 80 ... MHz.
 
 - **All chips:** up to 16 x 8 = 128 MHz.
 - **2514F062:** up to 32 x 8 = 256 MHz, using the chip's own clock routine in
-  ROM. This is only used if the boot ROM checksum is `0xF95C9F8B`.
+  ROM. This is only used if the boot ROM checksum is `0xF95C9F8B`. On genuine chips, this
+  checksum differs from chip to chip, see [bluepill-id](../bluepill-id/).
 
 For a 10 MHz OCXO at OSC_IN: `make clean all HSE_HZ=10000000 EXTERNAL=1`.
 The steps are then 70, 80 ... 160 MHz, or up to 320 MHz on a 2514F062.

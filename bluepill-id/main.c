@@ -54,8 +54,13 @@
 #define HIDDEN_FLASH_ADDRESS 0x08010000u
 #define RAM_ADDRESS 0x20000000u
 
-// ST's bootloader. The CRC stops before the per-chip data at the end.
+// ST's boot loader, followed by values that differ from chip to chip. ST does
+// not document them. They look like calibration values, see README.
 #define SYSTEM_ROM_ADDRESS 0x1FFFF000u
+#define BOOT_CODE_BYTES 0x7C8u
+#define FACTORY_VALUES_ADDRESS (SYSTEM_ROM_ADDRESS + BOOT_CODE_BYTES)
+// Includes the first four of these values. Kept, because the 2514F062 is
+// recognised by the CRC of this range.
 #define SYSTEM_ROM_CRC_BYTES 0x7D0u
 
 // Cortex-M3 registers, Armv7-M architecture manual.
@@ -285,9 +290,9 @@ static void take_readings(struct readings *r) {
 }
 
 // Standard CRC-32 (zlib, crc32 command), to compare with a dump of the ROM.
-static bool system_rom_crc(uint32_t *result) {
+static bool get_rom_crc(uint32_t bytes, uint32_t *result) {
   uint32_t crc = 0xFFFFFFFFu;
-  for (uint32_t offset = 0; offset < SYSTEM_ROM_CRC_BYTES; offset += 4) {
+  for (uint32_t offset = 0; offset < bytes; offset += 4) {
     uint32_t word;
     if (!probe_read(SYSTEM_ROM_ADDRESS + offset, &word)) {
       return false;
@@ -299,6 +304,14 @@ static bool system_rom_crc(uint32_t *result) {
   }
   *result = ~crc;
   return true;
+}
+
+static bool system_rom_crc(uint32_t *result) {
+  return get_rom_crc(SYSTEM_ROM_CRC_BYTES, result);
+}
+
+static bool boot_code_crc(uint32_t *result) {
+  return get_rom_crc(BOOT_CODE_BYTES, result);
 }
 
 #ifndef HIL
@@ -478,6 +491,22 @@ static void put_dec(uint32_t value) {
   put_char((char)('0' + value % 10));
 }
 
+// Four 16-bit values in decimal. A blank one is 65535.
+static void put_factory_values(char separator) {
+  uint32_t words[2];
+  if (!probe_read(FACTORY_VALUES_ADDRESS, &words[0]) ||
+      !probe_read(FACTORY_VALUES_ADDRESS + 4, &words[1])) {
+    put_text("not readable");
+    return;
+  }
+  for (uint32_t i = 0; i < 4; i++) {
+    if (i > 0) {
+      put_char(separator);
+    }
+    put_dec(words[i / 2] >> (16 * (i % 2)) & 0xFFFFu);
+  }
+}
+
 #ifndef HIL
 static void put_result(enum result result) {
   static const char *const names[] = {
@@ -547,6 +576,17 @@ static void report(const struct readings *r, const struct checks *c,
   } else {
     put_text("not readable");
   }
+
+  put_text("\r\ninfo    boot code  ");
+  if (boot_code_crc(&word)) {
+    put_text("CRC-32 0x");
+    put_hex(word, 8);
+  } else {
+    put_text("not readable");
+  }
+
+  put_text("\r\ninfo    factory    ");
+  put_factory_values(' ');
 
   put_text("\r\ninfo    flash >64K ");
   put_text(probe_read(HIDDEN_FLASH_ADDRESS, &word) ? "readable\r\n"
@@ -745,6 +785,12 @@ static void report_hil(const struct readings *r, const struct checks *c,
   put_line_end();
   put_info("boot_rom_crc");
   put_hex_value(system_rom_crc(&word) ? word : 0);
+  put_line_end();
+  put_info("boot_code_crc");
+  put_hex_value(boot_code_crc(&word) ? word : 0);
+  put_line_end();
+  put_info("factory_values");
+  put_factory_values(',');
   put_line_end();
   put_info("priority_bits");
   put_dec(count_priority_bits());
