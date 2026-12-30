@@ -18,9 +18,6 @@
 #define PAGE_SIZE 1024u
 // The page that is erased alone. It has neighbours on both sides.
 #define SINGLE_PAGE (AREA_ADDRESS + PAGE_SIZE)
-#define FLASH_START 0x08000000u
-#define MIN_FLASH_KB 64u
-#define MAX_FLASH_KB 128u
 
 #define READ_SECONDS 1u
 #define RTC_CALIBRATION_MS 200u
@@ -194,11 +191,6 @@ static uint32_t count_wrong(uint32_t address, uint32_t size, uint32_t pattern) {
 }
 
 // ----------------------------------------------------------------------- test
-
-static uint32_t get_flash_kb(void) {
-  const uint32_t kb = FLASH_SIZE_KB;
-  return kb < MIN_FLASH_KB ? MIN_FLASH_KB : kb > MAX_FLASH_KB ? MAX_FLASH_KB : kb;
-}
 
 static uint32_t get_checksum_below(void) {
   return get_checksum((const void *)FLASH_START, AREA_ADDRESS - FLASH_START);

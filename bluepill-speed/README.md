@@ -6,7 +6,8 @@ Three test firmwares for Blue Pill boards:
 - **bluepill-longrun** stays at one frequency for as long as you like.
 - **bluepill-flash** erases and writes flash at several frequencies.
 
-The first two use the same three tests:
+The first two use the same three tests. bluepill-longrun also reads the whole flash, see
+[Long run](#long-run).
 
 | Test | What it does |
 |---|---|
@@ -34,10 +35,24 @@ Flash with `make flash-longrun`, then proceed as above. The run starts at once:
 `make clean all LONGRUN_HZ=200000000` (rounded down to a multiple of the input
 clock).
 
-Each round runs the three tests for 10 s each and then prints a complete report,
-about every 30 s. After a crash, the run continues. The report shows the counts
+Each round runs the three tests and "flash read" for 10 s each and then prints a complete
+report, about every 40 s. After a crash, the run continues. The report shows the counts
 of all tests, the time of the first error and the latest eight errors. The last
 line is `STATUS: NO ERRORS` or `STATUS: ERRORS`.
+
+**flash read** is the strict test of the flash, because CoreMark can miss errors. It reads the
+whole flash (up to 128 KiB) again and again and compares it with what was read at 8 MHz when
+the run started: a checksum of everything, and the number of erased values. Nothing is erased
+or written, so the test can run for any time. It needs erased flash to be strict: if the report
+says `TOO LITTLE ERASED FLASH`, erase the whole chip (`st-flash erase`) and flash the program
+again.
+
+For an external 10 MHz clock at OSC_IN, at 200 or 250 MHz:
+
+```sh
+make clean all HSE_HZ=10000000 EXTERNAL=1 LONGRUN_HZ=200000000
+make clean all HSE_HZ=10000000 EXTERNAL=1 LONGRUN_HZ=250000000
+```
 
 The chip temperature is measured right after each test. The value at the start,
 before any load, roughly equals the room temperature, so its error can be
@@ -142,7 +157,7 @@ the sweep stops until the next reset.
 
 No output at all? First check the serial adapter: 115200 8N1, no flow control, PA9
 to RX, common GND. The sweep prints
-something at least every 25 s, the long run about every 30 s.
+something at least every 25 s, the long run about every 40 s.
 
 ## How it works
 
@@ -227,7 +242,8 @@ No errors up to 256 MHz, the highest step. Both timers count at the CPU clock an
 lose no counts (TIM1 +0..+4, TIM2 -2..+0 at every step). Two flash wait states
 cost 0.0 %. The 32.768 kHz crystal did not start.
 
-Long run at 256 MHz, 95 h (almost 4 days), started by power-on:
+Long run at 256 MHz, 95 h (almost 4 days), started by power-on. This version had no "flash
+read" test yet:
 
 | | Result |
 |---|---|
@@ -260,6 +276,7 @@ cycles as at 72 and 104 MHz.
 - bluepill-flash has run on four boards so far: the first and third EstarDyn, the old Blue
   Pill and the second HZWDONE.
 - bluepill-speed has run on three boards, bluepill-longrun on two.
+- "flash read" of bluepill-longrun has only run on simulated chips so far.
 - The detection of CPU pauses has only been confirmed on simulated chips.
 - A sweep takes only a few seconds per step and does not prove stability.
 - The timer test covers counting, not capturing an external signal.

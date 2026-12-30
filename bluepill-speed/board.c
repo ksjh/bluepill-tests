@@ -8,6 +8,8 @@
 #define RTC_TIMEOUT_MS 100u
 #define CLOCK_TOLERANCE_PERCENT 2u
 #define LED_PIN 13
+#define MIN_FLASH_KB 64u
+#define MAX_FLASH_KB 128u
 
 int main(void);
 
@@ -371,6 +373,11 @@ const char *const boot_reason_names[] = {
 };
 
 bool is_mh2103a(void) { return system_rom_crc() == MH2103A_ROM_CRC; }
+
+uint32_t get_flash_kb(void) {
+  const uint32_t kb = FLASH_SIZE_KB;
+  return kb < MIN_FLASH_KB ? MIN_FLASH_KB : kb > MAX_FLASH_KB ? MAX_FLASH_KB : kb;
+}
 
 void put_chip(void) {
   put_text("boot ROM    CRC-32 0x");

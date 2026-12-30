@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Blue Pill long run: stays at one clock frequency until the power goes off.
-// Each round runs CoreMark from flash, CoreMark from RAM and the timer test,
-// then prints a complete report. Crashes and errors are counted, and the run
-// goes on.
+// Each round runs CoreMark from flash, reads the whole flash again and again,
+// runs CoreMark from RAM and the timer test, then prints a complete report.
+// Crashes and errors are counted, and the run goes on. Never erases or writes
+// the flash.
 //
-// UART (PA9, 115200 8N1): report after every round, about every 30 s.
+// UART (PA9, 115200 8N1): report after every round, about every 40 s.
 // LED (PC13): on = no errors so far. Off = there were errors.
 #include "board.h"
+#include "hw.h"
 #include <stddef.h>
 
 #define TEST_SECONDS 10u
@@ -15,13 +17,17 @@
 #define DEFAULT_MH2103A_HZ 256000000u
 #define DEFAULT_F103_HZ 72000000u
 #define MAX_EVENTS 8u
+#define BLANK_VALUE 0xFFFFu
+// 4 KiB. With less erased flash, the read test misses its most frequent error.
+#define MIN_BLANK_VALUES 2048u
 
 // The reference runs directly from the crystal. It calibrates the RTC anew in
 // every round, because the internal RC oscillator drifts with temperature.
-enum test { REFERENCE, FLASH, RAM, TIMERS, TEST_COUNT };
+enum test { REFERENCE, FLASH, FLASH_READ, RAM, TIMERS, TEST_COUNT };
 
 static const char *const test_names[TEST_COUNT] = {[REFERENCE] = "reference",
                                                    [FLASH] = "flash",
+                                                   [FLASH_READ] = "flash read",
                                                    [RAM] = "RAM",
                                                    [TIMERS] = "timers"};
 
@@ -45,6 +51,13 @@ struct log {
   uint32_t errors[TEST_COUNT];
   uint32_t scores_x10[TEST_COUNT];
   struct timer_check timers[TIMER_COUNT];
+  // What the whole flash contains, read at 8 MHz when the run started.
+  uint32_t flash_checksum;
+  uint32_t blank_values;
+  // Passes over the whole flash at full speed, and those that differed.
+  uint32_t read_passes;
+  uint32_t wrong_checksums;
+  uint32_t wrong_blank_counts;
   uint32_t pauses;
   uint32_t longest_pause_cycles;
   uint32_t min_khz;
@@ -67,7 +80,7 @@ struct log {
   uint32_t checksum;
 };
 
-#define LOG_MAGIC 0x10264296u
+#define LOG_MAGIC 0x10264297u
 
 // Not cleared by the startup code.
 __attribute__((section(".noinit"))) static struct log log;
@@ -158,6 +171,22 @@ static void update_temperature(void) {
 
 // ---------------------------------------------------------------------- tests
 
+static uint32_t get_flash_checksum(void) {
+  return get_checksum((const void *)FLASH_START, get_flash_kb() * 1024u);
+}
+
+// Erased 16-bit values. They are the first to be read wrongly at high clocks. If
+// all of them change in the same way, the changes cancel out in the checksum, but
+// not here.
+static uint32_t count_blank(void) {
+  uint32_t count = 0;
+  const uint32_t end = FLASH_START + get_flash_kb() * 1024u;
+  for (uint32_t address = FLASH_START; address < end; address += 2) {
+    count += REG16(address) == BLANK_VALUE;
+  }
+  return count;
+}
+
 static uint32_t get_multiplier(void) {
   const bool is_mh2103a_chip = is_mh2103a();
   const uint32_t max = is_mh2103a_chip ? MH2103A_MAX_MULTIPLIER : F103_MAX_MULTIPLIER;
@@ -199,12 +228,11 @@ static enum status run_reference(void) {
   return status;
 }
 
-static enum status run_at_speed(void) {
+// The clock is the same in all tests except the reference.
+static struct setup get_setup(void) {
   const bool is_mh2103a_chip = is_mh2103a();
   const uint32_t multiplier = get_multiplier();
-  struct measurement m;
-  clear_words(&m, sizeof m);
-  const struct setup s = {
+  return (struct setup){
       .multiplier = multiplier,
       .hz = multiplier * HSE_HZ,
       // The MH2103A family sets its flash timing in its own clock routine.
@@ -213,6 +241,53 @@ static enum status run_at_speed(void) {
       .is_mh2103a = is_mh2103a_chip,
       .test_timers = log.test == TIMERS,
   };
+}
+
+static enum status check_clock(const struct measurement *m, uint32_t hz) {
+  const uint32_t khz = get_khz(m, log.tick_hz);
+  log.min_khz = log.min_khz == 0 || khz < log.min_khz ? khz : log.min_khz;
+  log.max_khz = khz > log.max_khz ? khz : log.max_khz;
+  return is_clock_right(khz, hz) ? OK : WRONG_CLOCK;
+}
+
+// Reads the flash as data. The code runs from flash too, as in most programs.
+// The log only changes at the end, because its checksum must fit after a crash.
+static enum status run_flash_read(void) {
+  const struct setup s = get_setup();
+  struct measurement m;
+  uint32_t passes = 0;
+  uint32_t wrong_checksums = 0;
+  uint32_t wrong_blank_counts = 0;
+  start_guard();
+  if (!flash_clock_up(&s)) {
+    flash_clock_down();
+    stop_guard();
+    return NO_CLOCK;
+  }
+  const uint32_t start_ticks = flash_rtc_ticks();
+  const uint32_t start_cycles = DWT_CYCCNT;
+  do {
+    wrong_checksums += get_flash_checksum() != log.flash_checksum;
+    wrong_blank_counts += count_blank() != log.blank_values;
+    passes++;
+    IWDG_KR = IWDG_KR_FEED;
+    m.ticks = flash_rtc_ticks() - start_ticks;
+    m.cycles = DWT_CYCCNT - start_cycles;
+  } while (m.ticks < s.duration_ticks);
+  flash_clock_down();
+  stop_guard();
+
+  log.read_passes += passes;
+  log.wrong_checksums += wrong_checksums;
+  log.wrong_blank_counts += wrong_blank_counts;
+  const enum status status = check_clock(&m, s.hz);
+  return wrong_checksums + wrong_blank_counts > 0 ? WRONG_RESULT : status;
+}
+
+static enum status run_at_speed(void) {
+  struct measurement m;
+  clear_words(&m, sizeof m);
+  const struct setup s = get_setup();
   const enum status status = run_guarded(&s, log.test == RAM, &m);
   if (status == NO_CLOCK) {
     return status;
@@ -225,11 +300,8 @@ static enum status run_at_speed(void) {
   if (status != OK) {
     return status;
   }
-  const uint32_t khz = get_khz(&m, log.tick_hz);
-  log.min_khz = log.min_khz == 0 || khz < log.min_khz ? khz : log.min_khz;
-  log.max_khz = khz > log.max_khz ? khz : log.max_khz;
-  log.scores_x10[log.test] = get_score_x10(&m, khz);
-  return is_clock_right(khz, s.hz) ? OK : WRONG_CLOCK;
+  log.scores_x10[log.test] = get_score_x10(&m, get_khz(&m, log.tick_hz));
+  return check_clock(&m, s.hz);
 }
 
 // --------------------------------------------------------------------- report
@@ -281,6 +353,23 @@ static void put_temperature(void) {
   put_text("   max ");
   put_dec(log.max_supply_mv, 0);
   put_text(" mV\r\n");
+}
+
+static void put_read_details(void) {
+  put_text("            ");
+  put_dec(log.read_passes, 0);
+  put_text(" x ");
+  put_dec(get_flash_kb(), 0);
+  put_text(" KiB, wrong: ");
+  put_dec(log.wrong_checksums, 0);
+  put_text(" checksums, ");
+  put_dec(log.wrong_blank_counts, 0);
+  put_text(" counts of ");
+  put_dec(log.blank_values, 0);
+  put_text(" erased values\r\n");
+  if (log.blank_values < MIN_BLANK_VALUES) {
+    put_text("            TOO LITTLE ERASED FLASH for a strict test, see README\r\n");
+  }
 }
 
 static void put_test(enum test test) {
@@ -350,6 +439,8 @@ static void put_report(void) {
   put_text("\r\n");
   put_temperature();
   put_test(FLASH);
+  put_test(FLASH_READ);
+  put_read_details();
   put_test(RAM);
   put_test(TIMERS);
   if (log.errors[REFERENCE] > 0) {
@@ -404,6 +495,8 @@ int main(void) {
     init_rtc();
     sync_rtc();
     log.last_ticks = flash_rtc_ticks();
+    log.flash_checksum = get_flash_checksum();
+    log.blank_values = count_blank();
     update_temperature();
     put_report();
   }
@@ -411,7 +504,9 @@ int main(void) {
 
   led_set(!has_errors());
   const enum status status =
-      log.test == REFERENCE ? run_reference() : run_at_speed();
+      log.test == REFERENCE    ? run_reference()
+      : log.test == FLASH_READ ? run_flash_read()
+                               : run_at_speed();
   update_temperature();
   led_set(false);
   update_time();

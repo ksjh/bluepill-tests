@@ -8,6 +8,7 @@
 #include "bench.h"
 
 #define HSI_HZ 8000000u
+#define FLASH_START 0x08000000u
 // Roughly: the RC oscillator has a wide tolerance.
 #define NOMINAL_TICK_HZ 20000u
 #define F103_MAX_MULTIPLIER 16u
@@ -51,6 +52,8 @@ void init_rtc(void);
 void sync_rtc(void);
 
 bool is_mh2103a(void);
+// Between 64 and 128, whatever the chip says.
+uint32_t get_flash_kb(void);
 
 struct temperature {
   // Typical ST values are used, so the absolute error may exceed 20 degrees.

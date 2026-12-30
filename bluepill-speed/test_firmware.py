@@ -57,7 +57,8 @@ class Reset(Exception):
 
 
 class Chip:
-    """behave(mhz, test) returns None, 'hang', 'fault', 'corrupt' or 'timer'."""
+    """behave(mhz, test) returns None, 'hang', 'fault', 'corrupt', 'timer' or
+    'misread' (one erased value is read wrongly at the high clock)."""
 
     def __init__(self, behave, is_mh2103a=False, pll_factor=None, real_wait_states=2,
                  image=SWEEP, has_adc=True):
@@ -72,7 +73,7 @@ class Chip:
         for base, size in ((FLASH, 0x10000), (RAM, 0x5000), (X_ROM, 0x3000),
                            (0x40000000, 0x40000), (0xE0000000, 0x10000)):
             uc.mem_map(base, size)
-        uc.mem_write(FLASH, image)
+        uc.mem_write(FLASH, image.ljust(0x10000, b"\xFF"))
         uc.mem_write(RAM, b"\xA5" * 0x5000)
         uc.mem_write(ROM, rom_with_crc(0xF95C9F8B if is_mh2103a else 0x12345678))
         # The clock routine: store its three arguments, then return.
@@ -113,6 +114,8 @@ class Chip:
             # One wrong bit in the input data of CoreMark: 0x67 instead of 0x66.
             for address in SEEDS[self.image]:
                 self.uc.mem_write(address, struct.pack("<I", 0x67))
+        if self.problem == "misread":
+            self.uc.mem_write(FLASH + 0xF000, b"\xFF\xFE")
 
     def read(self, uc, access, address, size, value, _):
         value = self.regs.get(address, 0)
@@ -202,6 +205,8 @@ class Chip:
         # The backup register and the debug settings survive a reset.
         kept = (0x40006C04, 0xE000EDFC)
         self.regs = {a: v for a, v in self.regs.items() if a in kept}
+        if getattr(self, "problem", None) == "misread":
+            self.uc.mem_write(FLASH + 0xF000, b"\xFF\xFF")
         self.problem, self.request = None, None
         self.flags |= {"software": 1 << 28, "hang": 1 << 29,
                        "pin": 1 << 26, "power": 1 << 27}[reason]
@@ -460,8 +465,30 @@ def test_long_run():
                 image=LONGRUN)
     check("long run, no errors", long_run(chip, 12), "clock       256 MHz",
           "started by power-on", "rounds 11", "STATUS: NO ERRORS",
-          "at start 25.", "max 6", "min 25.",
+          "at start 25.", "max 7", "min 25.",
           "flash       passed      11   errors     0")
+
+    chip = Chip(lambda mhz, test: "misread", is_mh2103a=True, image=LONGRUN)
+    check("long run, erased flash read wrongly", long_run(chip, 3),
+          "flash       passed       2   errors     0",
+          "flash read  passed       0   errors     2",
+          "50 x 64 KiB, wrong: 50 checksums, 50 counts of", "STATUS: ERRORS")
+    assert "TOO LITTLE" not in chip.uart
+
+    chip = Chip(lambda mhz, test: None, is_mh2103a=True, image=LONGRUN)
+    chip.uc.mem_write(FLASH + len(LONGRUN), b"\0" * (0x10000 - len(LONGRUN)))
+    # The third start is the first read test, after the reference and CoreMark.
+    clean_boot, boots = chip.boot, [0]
+
+    def hang_once():
+        boots[0] += 1
+        chip.behave = lambda mhz, test: "hang" if boots[0] == 3 else None
+        return clean_boot()
+
+    chip.boot = hang_once
+    check("long run, hang while reading, no erased flash", long_run(chip, 4),
+          "flash read  passed       2   errors     1", "flash read HANG",
+          "TOO LITTLE ERASED FLASH", "started by power-on", "STATUS: ERRORS")
 
     chip = Chip(lambda mhz, test: "pause" if test == "timers" else None,
                 is_mh2103a=True, image=LONGRUN)
@@ -478,18 +505,18 @@ def test_long_run():
             if chip.seconds > start and test == wanted and start not in done:
                 done.add(start)
                 return kind
-        return "corrupt" if test == "ram" and chip.seconds > 400 else None
+        return "corrupt" if test == "ram" and chip.seconds > 550 else None
 
     chip = Chip(trouble, is_mh2103a=True, image=LONGRUN)
     text = long_run(chip, 17)
     check("long run with errors", text, "flash      HANG", "RAM        FAULT",
-          "timers     HANG", "RAM        WRONG RESULT at 6", "first error",
+          "timers     HANG", "RAM        WRONG RESULT at 8", "first error",
           "STATUS: ERRORS", "flash       passed      15   errors     1")
     # The button is pressed during a test: put the marker into that state.
     chip.uc.mem_write(RAM, struct.pack("<I", 0x20221166))
     chip.reset("pin")
     chip.boot()
-    check("long run, reset button", chip.uart[-700:], "last run      0 d 00:0",
+    check("long run, reset button", chip.uart[-700:], "last run      0 d 00:11:",
           "started by reset", "STATUS: NO ERRORS")
     long_run(chip, 1)
     # A crash that also destroys the log must not look like a clean run.
