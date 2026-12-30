@@ -55,10 +55,10 @@ make clean all HSE_HZ=10000000 EXTERNAL=1 LONGRUN_HZ=250000000
 ```
 
 The chip temperature is measured right after each test. The value at the start,
-before any load, roughly equals the room temperature, so its error can be
-subtracted from the others. "supply" is measured against the internal reference
-voltage, with an error of a few percent. On chips without a working sensor, the line says
-"not available".
+before any load, roughly equals the temperature of the room where the board was
+before, so its error can be subtracted from the others. "supply" is measured against
+the internal reference voltage, with an error of a few percent. On chips without a
+working sensor, the line says "not available".
 
 LED: on during the tests = no errors so far, off = there were errors.
 
@@ -242,15 +242,20 @@ No errors up to 256 MHz, the highest step. Both timers count at the CPU clock an
 lose no counts (TIM1 +0..+4, TIM2 -2..+0 at every step). Two flash wait states
 cost 0.0 %. The 32.768 kHz crystal did not start.
 
-Long run at 256 MHz, 95 h (almost 4 days), started by power-on. This version had no "flash
+Long run at 256 MHz, 122 h (5 days), started by power-on. This version had no "flash
 read" test yet:
 
 | | Result |
 |---|---|
-| Rounds | 10405, no errors in the flash, RAM and timer tests |
+| Rounds | 13353, no errors in the flash, RAM and timer tests |
 | Timers | TIM1 +0..+0, TIM2 +0..+1 counts, no CPU pauses |
+| Room temperature | 29.1 to 31.0 °C, mean 30.4 °C (SwitchBot Indoor/Outdoor Thermo-Hygrometer) |
 | Chip temperature | 23.7 °C at the start, then 22.1 to 40.2 °C (uncalibrated) |
 | Supply | 3280 to 3366 mV |
+
+The room was warm, and the thermometer was at most 12 cm away from the board. The board came
+from a cooler room just before the start, so the lowest chip temperatures are from the time
+when it was still warming up.
 
 An earlier long run of 20 h had no errors in the flash and RAM tests either, but its timer
 test failed in every round, with up to +206 counts on TIM1 only. That did not happen again

@@ -79,7 +79,7 @@ other chips, so check your own.
   values, which look like an undocumented factory calibration of the temperature sensor.
 - **The HZWDONE boards have twice the RAM they show.** After unlocking, 64 KiB instead of 32
   worked on the board tested, plus 1 KiB elsewhere.
-- **The first HZWDONE board ran at 256 MHz for 95 h** without errors in the flash, RAM and timer
+- **The first HZWDONE board ran at 256 MHz for 122 h** without errors in the flash, RAM and timer
   tests. The flash test there was CoreMark. The second board passed the stricter one, which
   takes only a few seconds, also at 256 MHz. This is overclocking: the AIR32F103,
   which belongs to the same family, is

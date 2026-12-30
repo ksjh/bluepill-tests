@@ -5,11 +5,11 @@ As of 2026-12-30.
 **MH2103A family (HZWDONE boards)**
 
 - Does its flash also pass a strict test for hours, at 200 MHz and overclocked to 250 MHz? So
-  far it has passed bluepill-flash at 256 MHz for a few seconds. The long run of 95 h used
+  far it has passed bluepill-flash at 256 MHz for a few seconds. The long run of 122 h used
   CoreMark, which can miss errors. The test "flash read" of bluepill-longrun can answer this,
   but has not run on a board yet.
 - Why did the timer test of an older version report up to +206 counts on TIM1? The current
-  version found nothing in 95 h.
+  version found nothing in 122 h.
 
 **Chips that pass all checks**
 
