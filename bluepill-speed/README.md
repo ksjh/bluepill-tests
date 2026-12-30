@@ -257,6 +257,9 @@ The room was warm, and the thermometer was at most 12 cm away from the board. Th
 from a cooler room just before the start, so the lowest chip temperatures are from the time
 when it was still warming up.
 
+No error in 122 h does not mean that errors never happen. If they came at random and at a
+constant rate, there would be fewer than about one per 40 h (95 % confidence).
+
 An earlier long run of 20 h had no errors in the flash and RAM tests either, but its timer
 test failed in every round, with up to +206 counts on TIM1 only. That did not happen again
 with the current version, which repeats timer reads that take too long. It did not have to
