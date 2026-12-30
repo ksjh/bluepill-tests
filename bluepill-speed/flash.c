@@ -258,6 +258,8 @@ static void read_everything(uint32_t pattern) {
     r->read_passes++;
     r->area_errors += count_wrong(AREA_ADDRESS, AREA_SIZE, pattern);
     r->area_reads += AREA_SIZE / 2;
+    // Otherwise a crash here would look like a lost log and start a new run.
+    save_log();
     IWDG_KR = IWDG_KR_FEED;
     m.ticks = flash_rtc_ticks() - start_ticks;
     m.cycles = DWT_CYCCNT - start_cycles;

@@ -406,6 +406,20 @@ def test_flash():
         lambda mhz, event: "hang" if mhz > 220 and event == "erase" else None,
         is_mh2103a=True).run(), "FAILED", " 200 MHz 0WS  OK", " 256 MHz 0WS  HANG",
         "during: erase")
+    chip = FlashChip(is_mh2103a=True)
+    reads = [0]
+
+    def hang_while_reading(uc, access, address, *rest):
+        reads[0] += address == 0x4000281C and chip.hz() > 250e6
+        if reads[0] == 5:
+            reads[0] += 1
+            raise Reset("hang")
+
+    chip.uc.hook_add(UC_HOOK_MEM_READ, hang_while_reading, begin=0x4000281C,
+                     end=0x4000281C)
+    check("flash test, hang while reading", chip.run(), "FAILED",
+          " 200 MHz 0WS  OK", " 256 MHz 0WS  HANG", "during: read")
+    assert "LOG LOST" not in chip.uart
     count = [0]
 
     def one_bit(mhz, event):
