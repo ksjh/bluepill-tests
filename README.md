@@ -56,6 +56,7 @@ slightly different CoreMark results.
 | Second EstarDyn | passes all checks | 100 MHz, wrong reads at 110 MHz | 110 MHz, with CoreMark 120 MHz |
 | Third EstarDyn | passes all checks | 96 MHz, wrong reads at 104 MHz | 112 MHz, crash at 120 MHz |
 | Old Blue Pill, seller unknown | passes all checks | 104 MHz, not tested higher | 120 MHz |
+| MAKERSHOP board (eBay), listed with a CKS32F103C8T6 | passes all checks | 104 MHz, not tested higher | 120 MHz |
 | First HZWDONE, PCB marking V218/936 | not an ST chip according to these checks, probably from the MH2103A family | 256 MHz with CoreMark, stricter test not done | not tested, wait states have no effect |
 | Second HZWDONE, PCB marking V218/936 | the same result as the first | 256 MHz | not tested, wait states have no effect |
 
@@ -66,11 +67,15 @@ known.
 These are the highest clocks without errors. The next boards of the same name may carry
 other chips, so check your own.
 
-- **3 flash wait states work on the four boards tested with an apparently genuine chip.**
+- **3 flash wait states work on the five boards tested with an apparently genuine chip.**
   ST lists the setting as reserved.
 - **100 MHz with 2 wait states has little margin.** The first and third EstarDyn had wrong
-  reads at 104 MHz, the second one at 110 MHz. The old Blue Pill, with a chip from another lot, had
-  none at 104 MHz. With 3 wait states, there were none up to 110 MHz on all four.
+  reads at 104 MHz, the second one at 110 MHz. Two boards with chips from
+  other lots, the old Blue Pill and the MAKERSHOP board, had none at 104 MHz. With 3 wait states,
+  there were none up to 110 MHz on all five.
+- **The chip can differ from the listing.** The MAKERSHOP board was listed with a CKS32F103C8T6.
+  The chip on this one board is marked STM32F103C8T6 and passes all checks. Details:
+  [bluepill-id](bluepill-id/#measured-chips).
 - **Too few wait states can go unnoticed.** At 104 MHz, the third EstarDyn did not crash, but
   read almost everything wrongly, and in one of two runs it also wrote wrong data.
 - **CoreMark misses flash errors.** At 104 MHz with 2 wait states, erased flash was read

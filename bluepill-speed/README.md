@@ -195,6 +195,10 @@ The old Blue Pill, with a chip from another lot, passed the same test at every s
 104 MHz with 2 wait states. The data written at 120 MHz was still right after the power had
 been off. Erasing a page took 21.9 ms, writing 16 bits 53 us.
 
+The MAKERSHOP board, with an apparently genuine chip from a third lot (see
+[bluepill-id](../bluepill-id/#measured-chips)), passed every step too, with almost the same times: 22.0 ms and 53 us. The data
+written at 120 MHz in the run before was still right.
+
 The third EstarDyn did worse than the first. Two runs gave almost the same numbers:
 
 - **96 MHz with 2 wait states:** no errors.
@@ -281,8 +285,8 @@ cycles as at 72 and 104 MHz.
 
 ## Limits
 
-- bluepill-flash has run on four boards so far: the first and third EstarDyn, the old Blue
-  Pill and the second HZWDONE.
+- bluepill-flash has run on five boards so far: the first and third EstarDyn, the old Blue
+  Pill, the MAKERSHOP board and the second HZWDONE.
 - bluepill-speed has run on three boards, bluepill-longrun on two.
 - "flash read" of bluepill-longrun has only run on simulated chips so far.
 - The detection of CPU pauses has only been confirmed on simulated chips.

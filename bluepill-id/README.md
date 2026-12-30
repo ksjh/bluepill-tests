@@ -53,8 +53,8 @@ The report also shows:
   bits, priorities 0 and 1 are the same level, so use 0, 2, 4 ... for code that
   must run on both.
 - **flash wait:** how much longer reading the flash takes with 2 wait states than with none.
-  Measured: +33 % on the third EstarDyn, +0 % on the second HZWDONE, which ignores this
-  setting. According to published measurements, GD32, HK32 and CH32 ignore it too, but CS32,
+  Measured: +33 % on the third EstarDyn and the MAKERSHOP board, +0 % on the second
+  HZWDONE, which ignores this setting. According to published measurements, GD32, HK32 and CH32 ignore it too, but CS32,
   APM32 and MM32 do not. So a higher value does not prove that the chip is genuine.
 - **hidden RAM:** only on a chip with this known boot ROM. The
   hidden RAM is unlocked through undocumented registers, and every word of it is
@@ -184,13 +184,28 @@ Other boards of the same name may carry other chips.
 | Second EstarDyn, same lot code, marked `MYS 877`, passes all checks | `0x411FC231` | `0x00000A0410` | 128 / 20 KiB | 0 | unique, lot code as text | 4 | `0x7B399735` |
 | Third EstarDyn, same lot code, marked `992KA 95`, `MYS 877`, passes all checks | `0x411FC231` | `0x00000A0410` | 128 / 20 KiB | 0 | unique, lot code as text | 4 | `0x7E0886A7` |
 | Old Blue Pill, seller unknown, marked `GH21N 93`, `CHN 701`, passes all checks | `0x411FC231` | `0x00000A0410` | 128 / 20 KiB | 0 | unique, no lot code as text | 4 | `0x99DBAEA3` |
+| MAKERSHOP board (eBay), listed with a CKS32F103C8T6, marked `STM32 F103C8T6`, `GQ23P 1693`, `CHN GQ325`, passes all checks | `0x411FC231` | `0x00000A0410` | 64 / 20 KiB | 0 | unique | 4 | `0x99DBAEA3` |
 | First HZWDONE, PCB marking V218/936 | `0x412FC230` | `0x00000A0410` (copies ST) | 128 / 32 KiB | `0x20030410` | zero | not measured yet | `0xF95C9F8B` |
 | Second HZWDONE, PCB marking V218/936 again, marked `STM32 F103C8T6`, `992KA 95`, `MYS 507` and with the ST logo | `0x412FC230` | `0x00000A0410` (copies ST) | 128 / 32 KiB, 64 + 1 KiB after unlocking | `0x20030410` | zero | 4 | `0xF95C9F8B` |
 
 The marking `MYS 877` on the second and third EstarDyn is odd: ST's date codes consist of the
 last digit of the year and the week, and there is no week 77. The chips may have been
 relabelled. The checks cannot detect that, they only show what is inside. The code `701` of the
-old Blue Pill is a normal one: week 1, probably of 2017.
+old Blue Pill is a normal one: week 1, probably of 2017. So is the code `325` of the MAKERSHOP
+board: week 25, probably of 2023.
+
+**The MAKERSHOP board** was bought on eBay from the seller MAKERSHOP and came in a bag with the
+label "MAKERSHOP.DE". The listing said "Board Cortex-M3 3,3V CKS32F103C8T6 kompatibel mit
+STM32F103C8T6" (compatible with). The chip on this board matches an ST chip, not the published
+descriptions of a CKS32F103:
+
+| | This board | CKS32F103, published |
+|---|---|---|
+| CPUID | `0x411FC231` | [`0x412FC231`](https://www.usenix.org/system/files/woot20-paper-obermaier.pdf) |
+| Debug port, read with OpenOCD | `0x1BA01477` | [`0x2BA01477`](https://www.usenix.org/system/files/woot20-paper-obermaier.pdf) |
+| ROM table | ID of ST | [no company code](https://www.blaatschaap.be/identifying-32f103-clones/) |
+
+Only one board was tested. Others from the same listing may carry another chip.
 
 **The marking does not show whether a chip is genuine.** The second HZWDONE board is not an ST
 chip according to these checks, but it carries the ST logo and the same line `992KA 95` as the
@@ -204,10 +219,12 @@ Neither checksum shows whether a chip is genuine. They only tell boot loaders ap
 | Second EstarDyn | `0x46A2ED83` (calculated) | 1712 1486 65535 1284 (calculated) |
 | Third EstarDyn | `0x46A2ED83` | 1732 1487 65535 1304 |
 | Old Blue Pill | `0x29D45BB7` | 65535 65535 65535 65535 |
+| MAKERSHOP board | `0x29D45BB7` | 65535 65535 65535 65535 |
 | Second HZWDONE | `0x21237B6D` | 65535 65535 65535 65535 |
 
-The values of the first and third EstarDyn, the old Blue Pill and the second HZWDONE come
-from their reports. Those of the second EstarDyn were calculated from its boot ROM
+The values of the first and third EstarDyn, the old Blue Pill, the MAKERSHOP board
+and the second HZWDONE come from their reports. Those of the second EstarDyn were
+calculated from its boot ROM
 checksum: with the same boot loader and these values, exactly that checksum comes out. The
 same calculation gave the right values for the third board before they were read.
 
@@ -237,7 +254,7 @@ boot ROM, not every chip of the family.
 
 ## Limits
 
-- All checks have run on four chips that pass and two that do not.
+- All checks have run on five chips that pass and two that do not.
 - "Genuine" means that all checks passed. "Fake" means that the chip is not a C8/CB made
   by ST, whatever its marking says.
 - It detects known clones. A chip that copies all these values would pass.
@@ -246,7 +263,7 @@ boot ROM, not every chip of the family.
   are not a C8/CB. The report then names them as a likely ST low-density part.
 - The hidden RAM test has run on one board. Every word was right, but nobody knows why the
   vendor locked this RAM.
-- "flash wait" has only run on two boards so far. It does not affect the verdict.
+- "flash wait" has only run on three boards so far. It does not affect the verdict.
 - The HIL version has run on one test bench, its flash test on one board. The watchdog that
   ends a test that hangs has only been needed on simulated chips so far.
 
