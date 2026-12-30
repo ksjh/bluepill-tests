@@ -50,7 +50,7 @@ static const struct test tests[] = {
      FAKE, "MH2103A"},
     {"HZWDONE board, measured 2026-12-24",
      {.cpuid = 0x412FC230, ST, .idcode = 0x20030410, .ram_kib = 32,
-      .flash_kib = 128, .uid_ok = true, .boot_rom_crc = X2514_ROM_CRC},
+      .flash_kib = 128, .uid_ok = true, .boot_rom_crc = MH2103A_ROM_CRC},
      FAKE, "known boot ROM"},
     {"the same with another boot ROM",
      {.cpuid = 0x412FC230, ST, .idcode = 0x20030410, .ram_kib = 32,

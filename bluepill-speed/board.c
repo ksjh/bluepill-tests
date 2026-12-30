@@ -370,12 +370,12 @@ const char *const boot_reason_names[] = {
     [BOOT_LOG_LOST] = "CRASH, LOG LOST",
 };
 
-bool is_2514(void) { return system_rom_crc() == X2514_ROM_CRC; }
+bool is_mh2103a(void) { return system_rom_crc() == MH2103A_ROM_CRC; }
 
 void put_chip(void) {
   put_text("boot ROM    CRC-32 0x");
   put_hex(system_rom_crc());
-  put_text(is_2514() ? " (MH2103A family, up to x32)\r\n"
+  put_text(is_mh2103a() ? " (MH2103A family, up to x32)\r\n"
                      : " (standard F103 PLL, up to x16)\r\n");
 }
 

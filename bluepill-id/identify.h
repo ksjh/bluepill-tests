@@ -31,7 +31,7 @@
 
 // CRC-32 of the boot ROM of one chip of the MH2103A family, measured on two
 // boards. Other chips of the family may have another one.
-#define X2514_ROM_CRC 0xF95C9F8Bu
+#define MH2103A_ROM_CRC 0xF95C9F8Bu
 
 struct readings {
   uint32_t cpuid;

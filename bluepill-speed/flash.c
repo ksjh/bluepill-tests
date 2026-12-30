@@ -43,7 +43,7 @@ static const struct config f103_configs[] = {
 };
 // With an input of 10 MHz: 70, 100, 200 and 250 MHz. This chip sets its flash
 // timing in its own clock routine.
-static const struct config x2514_configs[] = {
+static const struct config mh2103a_configs[] = {
     {72000000u, 0}, {104000000u, 0}, {200000000u, 0}, {256000000u, 0}};
 #define COUNT(array) (sizeof(array) / sizeof((array)[0]))
 
@@ -266,7 +266,7 @@ static void read_everything(uint32_t pattern) {
 }
 
 static const struct config *get_config(uint32_t clock) {
-  return is_2514() ? &x2514_configs[clock] : &f103_configs[clock];
+  return is_mh2103a() ? &mh2103a_configs[clock] : &f103_configs[clock];
 }
 
 static uint32_t get_multiplier(uint32_t clock) {
@@ -278,7 +278,7 @@ static uint32_t get_mhz(uint32_t clock) {
 }
 
 static uint32_t get_clock_count(void) {
-  return is_2514() ? COUNT(x2514_configs) : COUNT(f103_configs);
+  return is_mh2103a() ? COUNT(mh2103a_configs) : COUNT(f103_configs);
 }
 
 static uint32_t count_errors(const struct result *r) {
@@ -303,7 +303,7 @@ static void run_test(void) {
       .multiplier = get_multiplier(log.clock),
       .hz = mhz * 1000000u,
       .flash_wait_states = get_config(log.clock)->wait_states,
-      .is_2514 = is_2514(),
+      .is_mh2103a = is_mh2103a(),
   };
   start_guard();
   if (!flash_clock_up(&s)) {

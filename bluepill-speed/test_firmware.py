@@ -59,12 +59,12 @@ class Reset(Exception):
 class Chip:
     """behave(mhz, test) returns None, 'hang', 'fault', 'corrupt' or 'timer'."""
 
-    def __init__(self, behave, is_2514=False, pll_factor=None, real_wait_states=2,
+    def __init__(self, behave, is_mh2103a=False, pll_factor=None, real_wait_states=2,
                  image=SWEEP, has_adc=True):
         self.has_adc, self.image = has_adc, image
         self.behave, self.pll_factor = behave, pll_factor
-        self.is_2514 = is_2514
-        self.real_wait_states = 0 if is_2514 else real_wait_states
+        self.is_mh2103a = is_mh2103a
+        self.real_wait_states = 0 if is_mh2103a else real_wait_states
         self.uart, self.seconds, self.cycles, self.flags = "", 0.0, 0, 1 << 27
         self.bdcr, self.regs, self.rom_calls = 0, {}, 0
         uc = self.uc = Uc(UC_ARCH_ARM, UC_MODE_THUMB | UC_MODE_MCLASS)
@@ -74,7 +74,7 @@ class Chip:
             uc.mem_map(base, size)
         uc.mem_write(FLASH, image)
         uc.mem_write(RAM, b"\xA5" * 0x5000)
-        uc.mem_write(ROM, rom_with_crc(0xF95C9F8B if is_2514 else 0x12345678))
+        uc.mem_write(ROM, rom_with_crc(0xF95C9F8B if is_mh2103a else 0x12345678))
         # The clock routine: store its three arguments, then return.
         uc.mem_write(X_ROM + 0x14, struct.pack("<I", CLOCK_ROUTINE | 1))
         uc.mem_write(CLOCK_ROUTINE, struct.pack(
@@ -91,7 +91,7 @@ class Chip:
         if cfgr & 3 == 1:
             return HSE_HZ
         field = cfgr >> 18 & 15
-        n = field + 17 if self.is_2514 and cfgr >> 27 & 1 else min(field + 2, 16)
+        n = field + 17 if self.is_mh2103a and cfgr >> 27 & 1 else min(field + 2, 16)
         return HSE_HZ * (self.pll_factor(n) if self.pll_factor else n)
 
     def tick(self, seconds):
@@ -188,7 +188,7 @@ class Chip:
         elif address == 0x40021024 and value >> 24 & 1:
             self.flags = 0
         elif address == MARK + 4:
-            assert self.is_2514, "clock routine called on another chip"
+            assert self.is_mh2103a, "clock routine called on another chip"
             keys = self.regs.get(0x400210F0), self.regs.get(0x40016C00)
             assert keys == (1, 0xD9A25E3A), "clock routine called while locked"
             self.rom_calls += 1
@@ -379,7 +379,7 @@ class FlashChip(Chip):
 
 
 def test_flash():
-    chip = FlashChip(is_2514=True)
+    chip = FlashChip(is_mh2103a=True)
     check("flash test, everything passes", chip.run(), "PASSED",
           "none (normal in the first run)", "  72 MHz 0WS  OK", " 256 MHz 0WS  OK",
           "flash       128 KiB", "20.0 ms", "52.0 us")
@@ -400,11 +400,11 @@ def test_flash():
           " 120 MHz 3WS  OK")
     assert "200 MHz" not in text and chip.rom_calls == 0
     check("flash test, erases 4 KiB at once", FlashChip(
-        is_2514=True, erase_size=4096).run(), "FAILED",
+        is_mh2103a=True, erase_size=4096).run(), "FAILED",
         " 256 MHz 0WS  WRONG RESULT      0      0   1536      0      0")
     check("flash test, hang while erasing", FlashChip(
         lambda mhz, event: "hang" if mhz > 220 and event == "erase" else None,
-        is_2514=True).run(), "FAILED", " 200 MHz 0WS  OK", " 256 MHz 0WS  HANG",
+        is_mh2103a=True).run(), "FAILED", " 200 MHz 0WS  OK", " 256 MHz 0WS  HANG",
         "during: erase")
     count = [0]
 
@@ -412,10 +412,10 @@ def test_flash():
         count[0] += mhz == 200 and event == "write"
         return "bit" if count[0] == 700 and mhz == 200 else None
 
-    check("flash test, one wrong bit", FlashChip(one_bit, is_2514=True).run(),
+    check("flash test, one wrong bit", FlashChip(one_bit, is_mh2103a=True).run(),
           "FAILED", " 200 MHz 0WS  WRONG RESULT      0      1", " 256 MHz 0WS  OK")
     check("flash test, wrong clock", FlashChip(
-        is_2514=True, pll_factor=lambda n: min(n, 16)).run(), "FAILED",
+        is_mh2103a=True, pll_factor=lambda n: min(n, 16)).run(), "FAILED",
         " 104 MHz 0WS  OK", " 256 MHz 0WS  WRONG CLOCK")
 
     text = FlashChip(read_limit=100).run()
@@ -427,7 +427,7 @@ def test_flash():
     check("flash test, no crystal", chip.run(), "FAILED",
           "NO CLOCK      the crystal did not start")
 
-    chip = FlashChip(is_2514=True)
+    chip = FlashChip(is_mh2103a=True)
     changed = []
 
     def damage(mhz, event):
@@ -442,7 +442,7 @@ def test_flash():
 
 
 def test_long_run():
-    chip = Chip(lambda mhz, test: None, is_2514=True,
+    chip = Chip(lambda mhz, test: None, is_mh2103a=True,
                 image=LONGRUN)
     check("long run, no errors", long_run(chip, 12), "clock       256 MHz",
           "started by power-on", "rounds 11", "STATUS: NO ERRORS",
@@ -450,7 +450,7 @@ def test_long_run():
           "flash       passed      11   errors     0")
 
     chip = Chip(lambda mhz, test: "pause" if test == "timers" else None,
-                is_2514=True, image=LONGRUN)
+                is_mh2103a=True, image=LONGRUN)
     check("long run, CPU pauses are no timer errors", long_run(chip, 4),
           "TIM1 x1.000 (+0..+0)  TIM2 x1.000 (+0..+0)", "longest 216 cycles",
           "supply      now 33", "STATUS: NO ERRORS")
@@ -466,7 +466,7 @@ def test_long_run():
                 return kind
         return "corrupt" if test == "ram" and chip.seconds > 400 else None
 
-    chip = Chip(trouble, is_2514=True, image=LONGRUN)
+    chip = Chip(trouble, is_mh2103a=True, image=LONGRUN)
     text = long_run(chip, 17)
     check("long run with errors", text, "flash      HANG", "RAM        FAULT",
           "timers     HANG", "RAM        WRONG RESULT at 6", "first error",
@@ -509,20 +509,20 @@ if __name__ == "__main__":
     chip = Chip(limits(96, 96, 96, "fault"))
     check("standard chip, faults", summary(chip.run()), " 104 MHz  RAM        FAULT",
           " 104 MHz  timers     FAULT")
-    chip = Chip(limits(256, 256, 256), is_2514=True)
+    chip = Chip(limits(256, 256, 256), is_mh2103a=True)
     check("MH2103A family, everything passes", summary(chip.run()), "up to x32",
           "up to 256 MHz: flash", "up to 256 MHz: RAM", "up to 256 MHz: timers",
           " 256 MHz  RAM        OK           measured 25")
     assert chip.rom_calls == 75, chip.rom_calls
-    chip = Chip(limits(200, 248, 256, "corrupt"), is_2514=True)
+    chip = Chip(limits(200, 248, 256, "corrupt"), is_mh2103a=True)
     check("MH2103A family, calculation errors", summary(chip.run()),
           "up to 200 MHz: flash", "up to 248 MHz: RAM",
           " 208 MHz  flash      WRONG RESULT")
-    chip = Chip(limits(256, 256, 144, "timer"), is_2514=True)
+    chip = Chip(limits(256, 256, 144, "timer"), is_mh2103a=True)
     check("MH2103A family, timers lose counts", summary(chip.run()),
           "up to 144 MHz: timers", " 152 MHz  timers     TIMER ERROR",
           " 256 MHz  timers     TIMER ERROR")
-    chip = Chip(limits(256, 256, 0, "half"), is_2514=True)
+    chip = Chip(limits(256, 256, 0, "half"), is_mh2103a=True)
     check("MH2103A family, TIM2 at half speed", summary(chip.run()),
           "up to 256 MHz: timers", "TIM1 x1.000 (+0..+0)  TIM2 x0.500 (+0..+0)")
     chip = Chip(limits(96, 96, 96))

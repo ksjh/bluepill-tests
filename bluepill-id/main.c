@@ -87,15 +87,15 @@
 
 // Known chip of the MH2103A family only, from
 // github.com/Saco-de-patatas/2514F062-Template.
-#define X2514_RCC_SYSCFG REG32(0x400210F0u)
-#define X2514_SYSCFG_LOCK REG32(0x40016C00u)
-#define X2514_KEY1 0xA8561D89u
-#define X2514_KEY2 0x308684D1u
-#define X2514_KEY3 0xD9A25E3Au
-#define X2514_RAM_END REG32(0x40016C18u)
-#define X2514_RAM_END_UNLOCKED 0x200183FFu
+#define MH2103A_RCC_SYSCFG REG32(0x400210F0u)
+#define MH2103A_SYSCFG_LOCK REG32(0x40016C00u)
+#define MH2103A_KEY1 0xA8561D89u
+#define MH2103A_KEY2 0x308684D1u
+#define MH2103A_KEY3 0xD9A25E3Au
+#define MH2103A_RAM_END REG32(0x40016C18u)
+#define MH2103A_RAM_END_UNLOCKED 0x200183FFu
 // A separate block of 1 KiB, apart from the other RAM.
-#define X2514_EXTRA_RAM_ADDRESS 0x20018000u
+#define MH2103A_EXTRA_RAM_ADDRESS 0x20018000u
 
 #define UART_TIMEOUT_LOOPS 10000u
 #define REPORT_PERIOD_MS 5000u
@@ -369,7 +369,7 @@ static bool test_ram_twice(uint32_t start, uint32_t end) {
 
 static void test_hidden_ram(uint32_t visible_kib, struct hidden_ram *h) {
   uint32_t crc;
-  h->is_tested = system_rom_crc(&crc) && crc == X2514_ROM_CRC;
+  h->is_tested = system_rom_crc(&crc) && crc == MH2103A_ROM_CRC;
   h->total_kib = visible_kib;
   h->has_extra_block = false;
   h->is_ok = false;
@@ -377,27 +377,27 @@ static void test_hidden_ram(uint32_t visible_kib, struct hidden_ram *h) {
     return;
   }
 
-  X2514_RCC_SYSCFG = 1;
-  X2514_SYSCFG_LOCK = X2514_KEY1;
-  X2514_SYSCFG_LOCK = X2514_KEY2;
-  X2514_SYSCFG_LOCK = X2514_KEY3;
-  X2514_RAM_END = X2514_RAM_END_UNLOCKED;
+  MH2103A_RCC_SYSCFG = 1;
+  MH2103A_SYSCFG_LOCK = MH2103A_KEY1;
+  MH2103A_SYSCFG_LOCK = MH2103A_KEY2;
+  MH2103A_SYSCFG_LOCK = MH2103A_KEY3;
+  MH2103A_RAM_END = MH2103A_RAM_END_UNLOCKED;
   data_barrier();
 
   h->total_kib = find_ram_kib();
   const uint32_t start = RAM_ADDRESS + visible_kib * 1024u;
   const uint32_t end = RAM_ADDRESS + h->total_kib * 1024u;
-  h->has_extra_block = end <= X2514_EXTRA_RAM_ADDRESS &&
-                       is_ram(X2514_EXTRA_RAM_ADDRESS) &&
-                       !is_mirrored(X2514_EXTRA_RAM_ADDRESS, RAM_ADDRESS) &&
-                       !is_mirrored(X2514_EXTRA_RAM_ADDRESS, start);
+  h->has_extra_block = end <= MH2103A_EXTRA_RAM_ADDRESS &&
+                       is_ram(MH2103A_EXTRA_RAM_ADDRESS) &&
+                       !is_mirrored(MH2103A_EXTRA_RAM_ADDRESS, RAM_ADDRESS) &&
+                       !is_mirrored(MH2103A_EXTRA_RAM_ADDRESS, start);
   // The full test would destroy this program if the RAM only repeated.
   if (start < end && !is_mirrored(start, RAM_ADDRESS)) {
     h->is_ok = test_ram_twice(start, end);
   }
   if (h->has_extra_block) {
-    h->is_ok = h->is_ok && test_ram_twice(X2514_EXTRA_RAM_ADDRESS,
-                                          X2514_EXTRA_RAM_ADDRESS + 1024u);
+    h->is_ok = h->is_ok && test_ram_twice(MH2103A_EXTRA_RAM_ADDRESS,
+                                          MH2103A_EXTRA_RAM_ADDRESS + 1024u);
   }
 }
 
@@ -760,7 +760,7 @@ static void report_hil(const struct readings *r, const struct checks *c,
                                                          : FAIL;
   // The MH2103A family needs its own clock routine for high clocks.
   const bool is_fast_allowed = clock_result == PASS && system_rom_crc(&word) &&
-                               word != X2514_ROM_CRC;
+                               word != MH2103A_ROM_CRC;
   struct flash_reading flash;
   check_flash(r->flash_kib, is_fast_allowed, &flash);
 

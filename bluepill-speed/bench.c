@@ -52,30 +52,30 @@ static void set_pll_f103(uint32_t multiplier) {
 }
 
 // Same steps as _2514_RCC_PLLConfig() in the 2514F062 template project.
-static void set_pll_2514(uint32_t multiplier, uint32_t hz) {
+static void set_pll_mh2103a(uint32_t multiplier, uint32_t hz) {
   typedef void (*set_clock)(uint32_t source, uint32_t pll, uint32_t flash_div);
   const uint32_t pll =
       multiplier <= 16
           ? (multiplier - 2) << RCC_CFGR_PLLMUL_SHIFT
-          : X2514_CFGR_PLL_HIGH | (multiplier - 17) << RCC_CFGR_PLLMUL_SHIFT;
+          : MH2103A_CFGR_PLL_HIGH | (multiplier - 17) << RCC_CFGR_PLLMUL_SHIFT;
   const uint32_t flash_div =
-      hz <= X2514_FLASH_DIV1_MAX_HZ ? X2514_FLASH_DIV1 : X2514_FLASH_DIV2;
+      hz <= MH2103A_FLASH_DIV1_MAX_HZ ? MH2103A_FLASH_DIV1 : MH2103A_FLASH_DIV2;
 
-  X2514_RCC_SYSCFG = 1;
-  X2514_SYSCFG_LOCK = X2514_KEY1;
-  X2514_SYSCFG_LOCK = X2514_KEY2;
-  X2514_SYSCFG_LOCK = X2514_KEY3;
-  X2514_FLASH_LOCK = X2514_FLASH_KEY;
+  MH2103A_RCC_SYSCFG = 1;
+  MH2103A_SYSCFG_LOCK = MH2103A_KEY1;
+  MH2103A_SYSCFG_LOCK = MH2103A_KEY2;
+  MH2103A_SYSCFG_LOCK = MH2103A_KEY3;
+  MH2103A_FLASH_LOCK = MH2103A_FLASH_KEY;
 
-  ((set_clock)X2514_SET_CLOCK_POINTER)(RCC_CFGR_PLLSRC_HSE, pll, flash_div);
+  ((set_clock)MH2103A_SET_CLOCK_POINTER)(RCC_CFGR_PLLSRC_HSE, pll, flash_div);
   RCC_CFGR = (RCC_CFGR & ~RCC_CFGR_PLLXTPRE) | RCC_CFGR_PLLSRC_HSE;
 
   // Writing the inverted keys locks the registers again.
-  X2514_RCC_SYSCFG = 0;
-  X2514_SYSCFG_LOCK = ~X2514_KEY1;
-  X2514_SYSCFG_LOCK = ~X2514_KEY2;
-  X2514_SYSCFG_LOCK = ~X2514_KEY3;
-  X2514_FLASH_LOCK = ~X2514_FLASH_KEY;
+  MH2103A_RCC_SYSCFG = 0;
+  MH2103A_SYSCFG_LOCK = ~MH2103A_KEY1;
+  MH2103A_SYSCFG_LOCK = ~MH2103A_KEY2;
+  MH2103A_SYSCFG_LOCK = ~MH2103A_KEY3;
+  MH2103A_FLASH_LOCK = ~MH2103A_FLASH_KEY;
 }
 
 static bool select_clock(uint32_t source) {
@@ -94,8 +94,8 @@ bool clock_up(const struct setup *s) {
   FLASH_ACR = FLASH_ACR_PRFTBE | s->flash_wait_states;
 
   if (s->multiplier > 1) {
-    if (s->is_2514) {
-      set_pll_2514(s->multiplier, s->hz);
+    if (s->is_mh2103a) {
+      set_pll_mh2103a(s->multiplier, s->hz);
     } else {
       set_pll_f103(s->multiplier);
     }

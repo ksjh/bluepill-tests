@@ -11,7 +11,7 @@
 // Roughly: the RC oscillator has a wide tolerance.
 #define NOMINAL_TICK_HZ 20000u
 #define F103_MAX_MULTIPLIER 16u
-#define X2514_MAX_MULTIPLIER 32u
+#define MH2103A_MAX_MULTIPLIER 32u
 
 enum boot_reason {
   BOOT_POWER_ON,
@@ -50,7 +50,7 @@ void delay_ms(uint32_t ms);
 void init_rtc(void);
 void sync_rtc(void);
 
-bool is_2514(void);
+bool is_mh2103a(void);
 
 struct temperature {
   // Typical ST values are used, so the absolute error may exceed 20 degrees.

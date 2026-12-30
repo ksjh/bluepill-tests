@@ -109,7 +109,7 @@ static uint32_t first_multiplier(void) {
 }
 
 static uint32_t max_multiplier(void) {
-  return is_2514() ? X2514_MAX_MULTIPLIER : F103_MAX_MULTIPLIER;
+  return is_mh2103a() ? MH2103A_MAX_MULTIPLIER : F103_MAX_MULTIPLIER;
 }
 
 static uint32_t step_hz(uint32_t step) {
@@ -154,7 +154,7 @@ static void finish_reference(enum status status) {
   log.wait_states++;
   if (log.wait_states == WAIT_STATE_SETTINGS) {
     log.phase = SWEEP;
-    if (is_2514() || !has_third_wait_state()) {
+    if (is_mh2103a() || !has_third_wait_state()) {
       log.crashes[FLASH_3WS] = MAX_CRASHES;
     }
   }
@@ -184,7 +184,7 @@ static void run_reference(void) {
 }
 
 static void run_step(void) {
-  const bool is_2514_chip = is_2514();
+  const bool is_mh2103a_chip = is_mh2103a();
   struct result *result = &log.results[log.step][log.test];
   struct measurement m;
   clear_words(&m, sizeof m);
@@ -192,11 +192,11 @@ static void run_step(void) {
       .multiplier = first_multiplier() + log.step,
       .hz = step_hz(log.step),
       // The MH2103A family sets its flash timing in its own clock routine.
-      .flash_wait_states = is_2514_chip             ? 0
+      .flash_wait_states = is_mh2103a_chip             ? 0
                            : log.test == FLASH_3WS ? 3
                                                    : 2,
       .duration_ticks = TEST_SECONDS * log.tick_hz,
-      .is_2514 = is_2514_chip,
+      .is_mh2103a = is_mh2103a_chip,
       .test_timers = log.test == TIMERS,
   };
   result->status = run_test(&s, log.test, &m);

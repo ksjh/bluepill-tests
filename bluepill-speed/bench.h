@@ -33,7 +33,7 @@ struct setup {
   uint32_t hz;
   uint32_t flash_wait_states;
   uint32_t duration_ticks;
-  bool is_2514;
+  bool is_mh2103a;
   // Counts with TIM1 and TIM2 at full speed instead of running CoreMark.
   bool test_timers;
 };

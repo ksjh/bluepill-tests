@@ -12,7 +12,7 @@
 
 #define TEST_SECONDS 10u
 #define REFERENCE_SECONDS 1u
-#define DEFAULT_2514_HZ 256000000u
+#define DEFAULT_MH2103A_HZ 256000000u
 #define DEFAULT_F103_HZ 72000000u
 #define MAX_EVENTS 8u
 
@@ -159,12 +159,12 @@ static void update_temperature(void) {
 // ---------------------------------------------------------------------- tests
 
 static uint32_t get_multiplier(void) {
-  const bool is_2514_chip = is_2514();
-  const uint32_t max = is_2514_chip ? X2514_MAX_MULTIPLIER : F103_MAX_MULTIPLIER;
+  const bool is_mh2103a_chip = is_mh2103a();
+  const uint32_t max = is_mh2103a_chip ? MH2103A_MAX_MULTIPLIER : F103_MAX_MULTIPLIER;
 #ifdef LONGRUN_HZ
   const uint32_t hz = LONGRUN_HZ;
 #else
-  const uint32_t hz = is_2514_chip ? DEFAULT_2514_HZ : DEFAULT_F103_HZ;
+  const uint32_t hz = is_mh2103a_chip ? DEFAULT_MH2103A_HZ : DEFAULT_F103_HZ;
 #endif
   const uint32_t multiplier = hz / HSE_HZ;
   return multiplier < 2 ? 2 : multiplier > max ? max : multiplier;
@@ -200,7 +200,7 @@ static enum status run_reference(void) {
 }
 
 static enum status run_at_speed(void) {
-  const bool is_2514_chip = is_2514();
+  const bool is_mh2103a_chip = is_mh2103a();
   const uint32_t multiplier = get_multiplier();
   struct measurement m;
   clear_words(&m, sizeof m);
@@ -208,9 +208,9 @@ static enum status run_at_speed(void) {
       .multiplier = multiplier,
       .hz = multiplier * HSE_HZ,
       // The MH2103A family sets its flash timing in its own clock routine.
-      .flash_wait_states = is_2514_chip ? 0 : 2,
+      .flash_wait_states = is_mh2103a_chip ? 0 : 2,
       .duration_ticks = TEST_SECONDS * log.tick_hz,
-      .is_2514 = is_2514_chip,
+      .is_mh2103a = is_mh2103a_chip,
       .test_timers = log.test == TIMERS,
   };
   const enum status status = run_guarded(&s, log.test == RAM, &m);
