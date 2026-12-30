@@ -29,7 +29,8 @@ you want to keep it.
 Download the binaries of the
 [latest build](https://github.com/ksjh/bluepill-tests/releases/tag/latest). They are
 built by GitHub from the current source code, after all tests on simulated chips have
-passed. Then, with an ST-LINK:
+passed. The release is only replaced when the firmware changes, so it can be older than the
+last commit here. Then, with an ST-LINK:
 
 ```
 st-flash --reset write bluepill-id.bin 0x08000000

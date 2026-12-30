@@ -14,6 +14,8 @@ jobs:
     runs-on: ubuntu-24.04
     # Without a limit, a step that hangs would block the build for six hours.
     timeout-minutes: 20
+    outputs:
+      checksum: ${{ steps.checksum.outputs.checksum }}
     steps:
     - uses: actions/checkout@v7
 
@@ -45,8 +47,19 @@ jobs:
           bluepill-id/*.bin
           bluepill-speed/*.bin
 
-  # One release whose files are replaced after every successful build of main. The
-  # tag "latest" always points to the source of these files.
+    # Every firmware contains its commit, so the files differ after every commit. Built
+    # with the same commit text, they differ only if the firmware itself has changed.
+    - name: Checksum of the firmware without its commit
+      id: checksum
+      run: |
+        make -C bluepill-id clean all COMMIT=0000000
+        make -C bluepill-speed clean all COMMIT=0000000
+        sha256sum bluepill-*/*.bin | tee checksums.txt
+        echo "checksum=$(sha256sum < checksums.txt | cut -c 1-16)" >> $GITHUB_OUTPUT
+
+  # One release, which is replaced when a build of main changes the firmware, but not
+  # after changes to the documentation. So its date is that of the last real change. The
+  # tag "latest" always points to the source of its files.
   release:
     needs: build
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -65,13 +78,24 @@ jobs:
         name: firmware
         path: firmware
 
-    - name: Replace the files of the release
+    - name: Replace the release if the firmware has changed
+      env:
+        CHECKSUM: ${{ needs.build.outputs.checksum }}
       run: |
+        test -n "$CHECKSUM"
+        old_notes=$(gh release view latest --json body --jq .body || true)
+        if [[ "$old_notes" == *"$CHECKSUM"* ]]; then
+          echo "The firmware has not changed: the release stays as it is."
+          exit 0
+        fi
+        echo "Built from commit ${GITHUB_SHA::7}, which each firmware shows in its" \
+          "report. Replaced only when the firmware changes. Source code and licences: see" \
+          "the repository at this tag." > notes.txt
+        printf '\nChecksum of the firmware without its commit: %s\n' "$CHECKSUM" >> notes.txt
+        # A new release instead of new files in the old one, because only that changes
+        # the date.
+        gh release delete latest --yes || true
         git tag --force latest
         git push --force origin refs/tags/latest
-        echo "Built from commit ${GITHUB_SHA::7}, which each firmware shows in its" \
-          "report. Source code and licences: see the repository at this tag." > notes.txt
-        gh release view latest > /dev/null 2>&1 ||
-          gh release create latest --verify-tag --title "Latest build" --notes ""
-        gh release upload latest --clobber firmware/*/*.bin LICENSE LICENSES/Apache-2.0.txt
-        gh release edit latest --notes-file notes.txt
+        gh release create latest --verify-tag --title "Latest build" \
+          --notes-file notes.txt firmware/*/*.bin LICENSE LICENSES/Apache-2.0.txt
