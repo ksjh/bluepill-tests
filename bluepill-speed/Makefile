@@ -11,7 +11,7 @@ COMMIT  := $(shell git describe --always --dirty --abbrev=7 --exclude '*' \
 # Clock at OSC_IN. For a 10 MHz OCXO: make clean all HSE_HZ=10000000 EXTERNAL=1
 HSE_HZ   ?= 8000000
 EXTERNAL ?= 0
-# Clock of the long run. Default: 256 MHz on a 2514F062, 72 MHz on other chips.
+# Clock of the long run. Default: 256 MHz on the MH2103A family, 72 MHz on other chips.
 LONGRUN_HZ ?=
 
 CFLAGS  := -mcpu=cortex-m3 -mthumb -O2 -g -std=c11 -Wall -Wextra \

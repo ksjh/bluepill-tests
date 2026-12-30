@@ -24,12 +24,13 @@ The first two use the same three tests:
 
 The LED is on while a test is running. When the sweep is finished, it blinks
 with 2 s on and 0.25 s off, and the report repeats. The reset button starts a new
-sweep. A sweep takes about 3 min on a standard chip and 6 min on a 2514F062.
+sweep. A sweep takes about 3 min on a standard chip and 6 min on the
+MH2103A family.
 
 ## Long run
 
 Flash with `make flash-longrun`, then proceed as above. The run starts at once:
-256 MHz on a 2514F062, 72 MHz on other chips. Another frequency:
+256 MHz on the MH2103A family (overclocked), 72 MHz on other chips. Another frequency:
 `make clean all LONGRUN_HZ=200000000` (rounded down to a multiple of the input
 clock).
 
@@ -57,7 +58,7 @@ Flash with `make flash-flashtest`, or `st-flash --reset write bluepill-flash.bin
 0x08000000`. The test takes a few seconds, then the report repeats.
 
 Genuine chips are tested at 72, 96 and 104 MHz with 2 wait states (2WS) and at 104,
-112 and 120 MHz with 3. A 2514F062 is tested at 72, 104, 200 and 256 MHz. With a
+112 and 120 MHz with 3. The MH2103A family is tested at 72, 104, 200 and 256 MHz. With a
 10 MHz input, the clocks are rounded down to multiples of 10 MHz. Each time:
 
 | Column | Check: number of errors |
@@ -90,12 +91,15 @@ LED: on = testing, 2 s on and 0.25 s off = passed, fast blinking = errors.
 With an 8 MHz crystal, the steps are 64, 72, 80 ... MHz.
 
 - **All chips:** up to 16 x 8 = 128 MHz.
-- **2514F062:** up to 32 x 8 = 256 MHz, using the chip's own clock routine in
-  ROM. This is only used if the boot ROM checksum is `0xF95C9F8B`. On genuine chips, this
+- **MH2103A family:** up to 32 x 8 = 256 MHz, using the chip's own clock routine in
+  ROM. The AIR32F103, which belongs to this family, is
+  [advertised](https://www.cnx-software.com/2022/11/21/air32f103-is-a-clone-of-stm32f103-clocked-at-up-to-216-mhz/)
+  for up to 216 MHz, so 200 MHz is within its range, 250 and 256 MHz are overclocking. The
+  routine is only used if the boot ROM checksum is `0xF95C9F8B`. On genuine chips, this
   checksum differs from chip to chip, see [bluepill-id](../bluepill-id/).
 
 For a 10 MHz OCXO at OSC_IN: `make clean all HSE_HZ=10000000 EXTERNAL=1`.
-The steps are then 70, 80 ... 160 MHz, or up to 320 MHz on a 2514F062.
+The steps are then 70, 80 ... 160 MHz, or up to 320 MHz on the MH2103A family.
 
 ## Results
 
@@ -210,7 +214,8 @@ makes the flash slower (3: +73 %, 7: +226 %). With 3 wait states, code runs from
 flash up to 120 MHz (CoreMark 146.6 at 104 MHz, 169.2 at 120 MHz). A long run of
 15 min at 104 MHz with 2 wait states had no errors, but it does not read erased flash. The 32.768 kHz crystal of this board loses pulses.
 
-First HZWDONE board (PCB marking V218/936), probably a 2514F062, 8 MHz crystal:
+First HZWDONE board (PCB marking V218/936), probably from the MH2103A family (see
+[bluepill-id](../bluepill-id/#measured-chips)), 8 MHz crystal:
 
 | Clock | CoreMark flash | per MHz | CoreMark RAM | per MHz |
 |---|---|---|---|---|
@@ -265,7 +270,7 @@ cycles as at 72 and 104 MHz.
 ## Credits
 
 - CoreMark by EEMBC, unmodified, see `coremark/LICENSE.md`.
-- 2514F062 clock setup: github.com/Saco-de-patatas/2514F062-Template
+- Clock setup of the MH2103A family: github.com/Saco-de-patatas/2514F062-Template
   (Apache 2.0). The PLL bit was found by André of blaatschaap.be.
 
 The remaining code was written by Claude (Anthropic). License: GPL-3.0-or-later.

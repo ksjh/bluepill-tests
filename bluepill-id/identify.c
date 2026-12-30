@@ -30,10 +30,6 @@ enum verdict identify(const struct readings *r, struct checks *c) {
   return c->idcode == PASS ? GENUINE : UNSURE;
 }
 
-static bool uid_is_zero(const struct readings *r) {
-  return r->uid_ok && (r->uid[0] | r->uid[1] | r->uid[2]) == 0;
-}
-
 // A best guess for the serial report. It has no influence on the verdict.
 const char *clone_hint(const struct readings *r) {
   const uint32_t designer = (r->pidr >> 12) & 0x7Fu;
@@ -44,13 +40,10 @@ const char *clone_hint(const struct readings *r) {
     return "ST low-density part (C4/C6), not a C8/CB?";
   }
   if (r->boot_rom_crc == X2514_ROM_CRC) {
-    return "Megahunt 2514F062, same boot ROM";
-  }
-  if (r->ram_kib > GENUINE_RAM_KIB && uid_is_zero(r)) {
-    return "extra RAM, UID zero: Megahunt 2514F062 variant?";
+    return "MH2103A family (Megahunt), known boot ROM";
   }
   if (r->ram_kib > GENUINE_RAM_KIB) {
-    return "extra RAM: MH32F103 / MH2103A / AIR32F103 family?";
+    return "extra RAM: MH2103A family (MH32F103, AIR32F103)?";
   }
   if (bank == 7 && (designer == 0x51 || designer == 0x48)) {
     return "GigaDevice GD32F103?";

@@ -16,7 +16,7 @@ cmp dump-1.bin dump-2.bin
 
 ## 2. More flash and the ROM, with OpenOCD
 
-Mainly useful for a 2514F062 ("El CheapoPill"). One command per dump, because a read error
+Mainly useful for the MH2103A family ("El CheapoPill"). One command per dump, because a read error
 ends the command.
 
 Is there more than 128 KiB? The upper half may be an error, all FF, a copy of the

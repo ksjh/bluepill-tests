@@ -13,7 +13,7 @@
 #include <stddef.h>
 
 #define FIRST_HZ 64000000u
-// Enough for a 2514F062 with 8 or 10 MHz input.
+// Enough for the MH2103A family with 8 or 10 MHz input.
 #define MAX_STEPS 28u
 // A test is dropped after this many crashes. One is enough: a crash may destroy
 // the log, and higher clocks will hardly work better.
@@ -191,7 +191,7 @@ static void run_step(void) {
   const struct setup s = {
       .multiplier = first_multiplier() + log.step,
       .hz = step_hz(log.step),
-      // The 2514F062 sets its flash timing in its own clock routine.
+      // The MH2103A family sets its flash timing in its own clock routine.
       .flash_wait_states = is_2514_chip             ? 0
                            : log.test == FLASH_3WS ? 3
                                                    : 2,

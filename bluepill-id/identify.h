@@ -29,7 +29,8 @@
 
 #define UID_WORDS 3
 
-// CRC-32 of the boot ROM of a 2514F062, measured on two boards.
+// CRC-32 of the boot ROM of one chip of the MH2103A family, measured on two
+// boards. Other chips of the family may have another one.
 #define X2514_ROM_CRC 0xF95C9F8Bu
 
 struct readings {
@@ -46,7 +47,7 @@ struct readings {
   // Cortex-M4 features. A Cortex-M3 has neither.
   bool has_dsp;
   bool has_fpu;
-  // Unique device ID. Only used to name a clone.
+  // Unique device ID. Only shown.
   uint32_t uid[UID_WORDS];
   bool uid_ok;
   // Reserved RCC_AHBENR bits that can be set. Only used to name a clone.

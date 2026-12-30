@@ -510,20 +510,20 @@ if __name__ == "__main__":
     check("standard chip, faults", summary(chip.run()), " 104 MHz  RAM        FAULT",
           " 104 MHz  timers     FAULT")
     chip = Chip(limits(256, 256, 256), is_2514=True)
-    check("2514F062, everything passes", summary(chip.run()), "up to x32",
+    check("MH2103A family, everything passes", summary(chip.run()), "up to x32",
           "up to 256 MHz: flash", "up to 256 MHz: RAM", "up to 256 MHz: timers",
           " 256 MHz  RAM        OK           measured 25")
     assert chip.rom_calls == 75, chip.rom_calls
     chip = Chip(limits(200, 248, 256, "corrupt"), is_2514=True)
-    check("2514F062, calculation errors", summary(chip.run()),
+    check("MH2103A family, calculation errors", summary(chip.run()),
           "up to 200 MHz: flash", "up to 248 MHz: RAM",
           " 208 MHz  flash      WRONG RESULT")
     chip = Chip(limits(256, 256, 144, "timer"), is_2514=True)
-    check("2514F062, timers lose counts", summary(chip.run()),
+    check("MH2103A family, timers lose counts", summary(chip.run()),
           "up to 144 MHz: timers", " 152 MHz  timers     TIMER ERROR",
           " 256 MHz  timers     TIMER ERROR")
     chip = Chip(limits(256, 256, 0, "half"), is_2514=True)
-    check("2514F062, TIM2 at half speed", summary(chip.run()),
+    check("MH2103A family, TIM2 at half speed", summary(chip.run()),
           "up to 256 MHz: timers", "TIM1 x1.000 (+0..+0)  TIM2 x0.500 (+0..+0)")
     chip = Chip(limits(96, 96, 96))
     # A debug probe has left its "stop at reset" setting.

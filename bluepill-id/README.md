@@ -48,7 +48,7 @@ The report also shows:
 - **factory:** the four 16-bit values behind it, which differ from chip to chip. 65535 means
   blank. See [Measured chips](#measured-chips).
 - **boot ROM:** a CRC-32 of both together, `0x7D0` bytes. It is only useful to recognise a
-  2514F062, which has `0xF95C9F8B`. On genuine chips, it differs from chip to chip.
+  known chip of the MH2103A family, which has `0xF95C9F8B`. On genuine chips, it differs from chip to chip.
 - **priorities:** how many interrupt priority bits the chip has. ST has 4. With 3
   bits, priorities 0 and 1 are the same level, so use 0, 2, 4 ... for code that
   must run on both.
@@ -56,7 +56,7 @@ The report also shows:
   Measured: +33 % on the third EstarDyn, +0 % on the second HZWDONE, which ignores this
   setting. According to published measurements, GD32, HK32 and CH32 ignore it too, but CS32,
   APM32 and MM32 do not. So a higher value does not prove that the chip is genuine.
-- **hidden RAM:** only on a 2514F062, recognised by its boot ROM checksum. The
+- **hidden RAM:** only on a chip with this known boot ROM. The
   hidden RAM is unlocked through undocumented registers, and every word of it is
   tested. The RAM size check above uses the size before unlocking.
 
@@ -157,7 +157,8 @@ always the first 64 KiB.
 Instead of the numbers, a line can say:
 
 - **`skipped`**: `hse` is not `PASS`, a third wait state has no effect (only the `ws3` lines),
-  the chip is a 2514F062, which needs its own clock routine, or it has less than 64 KiB of flash.
+  the chip has the known boot ROM of the MH2103A family and needs its own clock routine, or it
+  has less than 64 KiB of flash.
 - **`no_clock`**: the PLL did not start.
 - **`crashed`**: the chip hung in this test, or the external clock stopped, and the watchdog
   reset the chip. The test is left out until the next power-on or press of the reset
@@ -220,9 +221,19 @@ The factory values look like calibration data, as ST documents them for newer se
 
 This is a guess from their size. ST describes no such values for the STM32F1 series.
 
-The HZWDONE boards probably carry the chip known as 2514F062: published reports
-describe 128 KiB flash, 32 KiB RAM and a zero UID. The chip type is not
-confirmed.
+The HZWDONE boards probably carry a chip of the **MH2103A family** (Megahunt). On Blue Pills,
+these chips are marked STM32F103C8T6. Public sources:
+
+- [A fake STM32F103C8T6](https://www.richis-lab.de/STM32_12.htm) contained the same dies as a
+  [MH2103ACBT6](https://www.richis-lab.de/STM32_11.htm), which has 128 KiB flash and 32 KiB
+  RAM.
+- [A chip marked 2514F062](https://www.richis-lab.de/STM32_13.htm) works very similarly. It has
+  a smaller die, and its maker is not known. This marking is known from
+  [cheap debug probes](https://github.com/Saco-de-patatas/2514F062-Template), not from
+  Blue Pills.
+
+Which of the two dies is on the HZWDONE boards is not known. The firmware recognises only one
+boot ROM, not every chip of the family.
 
 ## Limits
 

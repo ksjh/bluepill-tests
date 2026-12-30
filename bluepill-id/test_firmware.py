@@ -358,7 +358,7 @@ def test_flash_check():
     check("flash: PLL does not start", run_good(pll=False), "third=yes",
           *[f"INFO;flash_{name};no_clock\r\n" for name in names])
     check("flash: only crystal mode works", run_hil(None, good), "third=yes", *skipped)
-    check("flash: 2514F062", run_good(crc=0xF95C9F8B, genuine=False, third=False),
+    check("flash: MH2103A family", run_good(crc=0xF95C9F8B, genuine=False, third=False),
           "third=no", "INFO;flash_blank;8192", *skipped)
     check("flash: only 32 KiB", run_good(flash_kib=32), "INFO;flash_ws;skipped",
           "INFO;flash_blank;skipped", *skipped)
@@ -393,14 +393,14 @@ def check(name, report, *expected):
 
 if __name__ == "__main__":
     check("64 + 1 KiB", run()[0], "RAM size   32 KiB", "priorities 3 bits",
-          "unlocked, total 64 + 1 KiB, all words OK", "same boot ROM",
+          "unlocked, total 64 + 1 KiB, all words OK", "known boot ROM",
           "flash wait +0 % time")
     check("no extra block", run(unlocked=((0, 64),))[0], "total 64 KiB, all words OK")
     check("nothing to unlock", run(unlocked=((0, 32),))[0], "hidden RAM not found")
     check("one bad bit", run(bad=RAM + 0xC004)[0], "TEST FAILED")
     check("mirrored RAM", run(mirror=True)[0], "TEST FAILED", "VERDICT: FAKE")
     text, touched = run(crc=0x12345678, waits=True)
-    check("other chip", text, "VERDICT: FAKE", "2514F062 variant?",
+    check("other chip", text, "VERDICT: FAKE", "extra RAM: MH2103A family",
           "flash wait +25 % time")
     assert "hidden RAM" not in text and not touched, "must not be unlocked"
     test_hil()

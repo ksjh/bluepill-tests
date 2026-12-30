@@ -56,7 +56,7 @@ slightly different CoreMark results.
 | Second EstarDyn | passes all checks | 100 MHz, wrong reads at 110 MHz | 110 MHz, with CoreMark 120 MHz |
 | Third EstarDyn | passes all checks | 96 MHz, wrong reads at 104 MHz | 112 MHz, crash at 120 MHz |
 | Old Blue Pill, seller unknown | passes all checks | 104 MHz, not tested higher | 120 MHz |
-| First HZWDONE, PCB marking V218/936 | not an ST chip according to these checks, probably a 2514F062 | 256 MHz with CoreMark, stricter test not done | not tested, wait states have no effect |
+| First HZWDONE, PCB marking V218/936 | not an ST chip according to these checks, probably from the MH2103A family | 256 MHz with CoreMark, stricter test not done | not tested, wait states have no effect |
 | Second HZWDONE, PCB marking V218/936 | the same result as the first | 256 MHz | not tested, wait states have no effect |
 
 All EstarDyn boards come from the AliExpress shop of that name. There is also a shop called
@@ -81,7 +81,10 @@ other chips, so check your own.
   worked on the board tested, plus 1 KiB elsewhere.
 - **The first HZWDONE board ran at 256 MHz for 95 h** without errors in the flash, RAM and timer
   tests. The flash test there was CoreMark. The second board passed the stricter one, which
-  takes only a few seconds, also at 256 MHz.
+  takes only a few seconds, also at 256 MHz. This is overclocking: the AIR32F103,
+  which belongs to the same family, is
+  [advertised](https://www.cnx-software.com/2022/11/21/air32f103-is-a-clone-of-stm32f103-clocked-at-up-to-216-mhz/)
+  for up to 216 MHz.
 
 Details are in the README of each directory. Open questions: [notes/status.md](notes/status.md).
 
@@ -98,7 +101,7 @@ licensed under GPL-3.0-or-later, see [LICENSE](LICENSE). Exceptions and sources:
 - `bluepill-speed/coremark/`: CoreMark by EEMBC, unmodified, Apache 2.0. The use of the
   name is subject to `bluepill-speed/coremark/LICENSE.md`. CoreMark is a registered
   trademark of EEMBC. The scores shown here are not official CoreMark results.
-- Clock set-up and RAM unlocking of the 2514F062 follow
+- Clock set-up and RAM unlocking of the MH2103A family follow
   [Saco-de-patatas/2514F062-Template](https://github.com/Saco-de-patatas/2514F062-Template)
   (Apache 2.0). The PLL bit was found by André of blaatschaap.be.
 

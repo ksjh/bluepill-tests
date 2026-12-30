@@ -60,8 +60,8 @@
 #define SYSTEM_ROM_ADDRESS 0x1FFFF000u
 #define BOOT_CODE_BYTES 0x7C8u
 #define FACTORY_VALUES_ADDRESS (SYSTEM_ROM_ADDRESS + BOOT_CODE_BYTES)
-// Includes the first four of these values. Kept, because the 2514F062 is
-// recognised by the CRC of this range.
+// Includes the first four of these values. Kept, because the known
+// chip of the MH2103A family is recognised by the CRC of this range.
 #define SYSTEM_ROM_CRC_BYTES 0x7D0u
 
 // Cortex-M3 registers, Armv7-M architecture manual.
@@ -85,7 +85,8 @@
 // One byte per interrupt. Bits that do not exist read as zero.
 #define NVIC_IPR0 REG32(0xE000E400u)
 
-// 2514F062 only, from github.com/Saco-de-patatas/2514F062-Template.
+// Known chip of the MH2103A family only, from
+// github.com/Saco-de-patatas/2514F062-Template.
 #define X2514_RCC_SYSCFG REG32(0x400210F0u)
 #define X2514_SYSCFG_LOCK REG32(0x40016C00u)
 #define X2514_KEY1 0xA8561D89u
@@ -321,7 +322,7 @@ static bool boot_code_crc(uint32_t *result) {
 // ----------------------------------------------------------------- hidden RAM
 
 struct hidden_ram {
-  // False on all chips but the 2514F062: nothing was tried there.
+  // False on all chips without the known boot ROM: nothing was tried there.
   bool is_tested;
   // End of the contiguous RAM after unlocking.
   uint32_t total_kib;
@@ -757,7 +758,7 @@ static void report_hil(const struct readings *r, const struct checks *c,
   const enum result clock_result = is_hse_ok(&bypass)    ? PASS
                                    : is_hse_ok(&crystal) ? UNCLEAR
                                                          : FAIL;
-  // The 2514F062 needs its own clock routine for high clocks.
+  // The MH2103A family needs its own clock routine for high clocks.
   const bool is_fast_allowed = clock_result == PASS && system_rom_crc(&word) &&
                                word != X2514_ROM_CRC;
   struct flash_reading flash;

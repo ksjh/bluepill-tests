@@ -1,8 +1,8 @@
 # Open questions
 
-As of 2026-12-29.
+As of 2026-12-30.
 
-**2514F062 (HZWDONE boards)**
+**MH2103A family (HZWDONE boards)**
 
 - Does its flash also pass the strict test of bluepill-flash at 256 MHz for hours? So far it
   has passed it for a few seconds. The long run of 95 h used CoreMark, which can miss errors.
@@ -36,23 +36,28 @@ program belongs to somebody else. What a look at the machine code shows:
 - **It looks like a production test.** A table lists 58 single tests in 11 groups. They are called by
   number and send back a result.
 - **Its author knew the chip well.** It uses the same undocumented registers and the same
-  three keys as the clock routine of the 2514F062 template. This makes it even more likely
-  that the chip is a 2514F062.
+  three keys as the clock routine of the 2514F062 template project. So the chip is at least
+  closely related to the one that project was written for.
 - **It tests the flash** by erasing, writing and reading 1 KiB each at 64, 68, 72 and 76 KiB,
   15 times. The last test patterns are still there.
 - **It can write 12 bytes into a hidden area** and read them back, through a function in the
   chip's ROM. That is the size of a unique ID. If it is one, the chip could have a UID, but on
   these boards it was left at zero. This is a guess.
 
-## Other sources on the 2514F062
+## Other sources on the MH2103A family
 
-- **Die pictures:** [richis-lab.de](https://www.richis-lab.de/STM32_13.htm). The die is
-  smaller than that of the
-  [MH2103A](https://www.richis-lab.de/STM32_11.htm), so it is a different chip. The flash
-  is a second die on top.
+- **Die pictures** on richis-lab.de. All three have the flash on a second die:
+  - [MH2103ACBT6](https://www.richis-lab.de/STM32_11.htm), the original by Megahunt.
+  - [A fake STM32F103C8T6](https://www.richis-lab.de/STM32_12.htm) with the same dies. This is
+    the case most similar to the HZWDONE boards, which carry STM32 markings too.
+  - [A chip marked 2514F062](https://www.richis-lab.de/STM32_13.htm), which works very
+    similarly but has a smaller die. Its maker is not known. This marking is known from cheap
+    debug probes, not from Blue Pills.
+
+  Which of these dies is on the HZWDONE boards is not known. "MH2103A family" means both.
 - **W55MH32 reference manual** by WIZnet, linked in the 2514F062 template project. It
   describes a related chip with 3 priority bits, a maximum of 216 MHz (APB1 108 MHz) and
-  4 KiB flash pages. Its PLL bit and unlock key differ from the 2514F062, so it is only
-  a hint.
+  4 KiB flash pages. Its PLL bit and unlock key differ from those that work on the
+  HZWDONE boards, so it is only a hint.
 - **Unlock registers:** 0x40016C00 is SYSCFG_LOCK and 0x400210F0 is RCC_SYSCFG_CONFIG in
   that manual. 0x4002228C is not described there.

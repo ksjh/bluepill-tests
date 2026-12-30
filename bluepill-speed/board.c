@@ -375,7 +375,7 @@ bool is_2514(void) { return system_rom_crc() == X2514_ROM_CRC; }
 void put_chip(void) {
   put_text("boot ROM    CRC-32 0x");
   put_hex(system_rom_crc());
-  put_text(is_2514() ? " (2514F062, up to x32)\r\n"
+  put_text(is_2514() ? " (MH2103A family, up to x32)\r\n"
                      : " (standard F103 PLL, up to x16)\r\n");
 }
 

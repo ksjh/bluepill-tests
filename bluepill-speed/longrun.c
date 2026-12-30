@@ -207,7 +207,7 @@ static enum status run_at_speed(void) {
   const struct setup s = {
       .multiplier = multiplier,
       .hz = multiplier * HSE_HZ,
-      // The 2514F062 sets its flash timing in its own clock routine.
+      // The MH2103A family sets its flash timing in its own clock routine.
       .flash_wait_states = is_2514_chip ? 0 : 2,
       .duration_ticks = TEST_SECONDS * log.tick_hz,
       .is_2514 = is_2514_chip,

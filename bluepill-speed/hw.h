@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The registers used here: STM32F103 (RM0008), Cortex-M3 (Armv7-M manual) and
-// a few undocumented ones of the 2514F062.
+// a few undocumented ones of the MH2103A family.
 #ifndef HW_H
 #define HW_H
 
@@ -147,11 +147,12 @@
 #define SCB_AIRCR_RESET 0x05FA0004u
 
 // ST's boot loader and a few values that differ from chip to chip. Only used to
-// recognise the 2514F062. Same range as "boot ROM" in bluepill-id.
+// recognise the MH2103A family. Same range as "boot ROM" in bluepill-id.
 #define SYSTEM_ROM_ADDRESS 0x1FFFF000u
 #define SYSTEM_ROM_CRC_BYTES 0x7D0u
 
-// 2514F062 only, from github.com/Saco-de-patatas/2514F062-Template.
+// Known chip of the MH2103A family only, from
+// github.com/Saco-de-patatas/2514F062-Template.
 #define X2514_ROM_CRC 0xF95C9F8Bu
 #define X2514_RCC_SYSCFG REG32(0x400210F0u)
 #define X2514_SYSCFG_LOCK REG32(0x40016C00u)
