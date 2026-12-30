@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "flash_check.h"
 #include "clock.h"
+#include "flash_timing.h"
 
 #define REG32(address) (*(volatile uint32_t *)(address))
 
@@ -35,21 +36,12 @@
 #define IWDG_RLR_2S 1249u
 #define IWDG_SR REG32(0x4000300Cu)
 
-#define DEMCR REG32(0xE000EDFCu)
-#define DEMCR_TRCENA (1u << 24)
-#define DWT_CTRL REG32(0xE0001000u)
-#define DWT_CTRL_CYCCNTENA 1u
-#define DWT_CYCCNT REG32(0xE0001004u)
-
 #define FLASH_ADDRESS 0x08000000u
 #define FLASH_BYTES (FLASH_CHECK_KIB * 1024u)
 
 // Loops, not time: the clock may have any speed here.
 #define WAIT_LOOPS 100000u
 
-// 1024 reads, each from another part of the flash than the one before.
-#define TIMED_BYTES 16384u
-#define TIMED_STEP_BYTES 16u
 // A wait state counts as real if it costs at least this much time.
 #define MIN_WAIT_STATE_COST_PERCENT 3u
 
@@ -157,26 +149,6 @@ RAM_CODE static uint32_t get_flash_crc(void) {
   return ~crc;
 }
 
-// Cycles for a fixed number of reads. Without prefetch, so that every read has
-// to wait for the flash.
-RAM_CODE static uint32_t time_flash_reads(uint32_t wait_states) {
-  __asm volatile("cpsid i" ::: "memory");
-  const uint32_t original_acr = FLASH_ACR;
-  FLASH_ACR = wait_states;
-  // Reading back makes sure that the setting has arrived.
-  (void)FLASH_ACR;
-
-  const uint32_t start = DWT_CYCCNT;
-  for (uint32_t offset = 0; offset < TIMED_BYTES; offset += TIMED_STEP_BYTES) {
-    (void)REG32(FLASH_ADDRESS + offset);
-  }
-  const uint32_t cycles = DWT_CYCCNT - start;
-
-  FLASH_ACR = original_acr;
-  __asm volatile("cpsie i" ::: "memory");
-  return cycles;
-}
-
 RAM_CODE static bool wait_for(volatile uint32_t *reg, uint32_t mask,
                               uint32_t wanted) {
   for (uint32_t i = 0; i < WAIT_LOOPS; i++) {
@@ -272,8 +244,6 @@ void check_flash(uint32_t flash_kib, bool is_fast_allowed,
   }
 
   start_step(BASE_STEP);
-  DEMCR |= DEMCR_TRCENA;
-  DWT_CTRL |= DWT_CTRL_CYCCNTENA;
   fill_crc_table();
   r->cycles_2ws = time_flash_reads(2);
   r->cycles_3ws = time_flash_reads(3);

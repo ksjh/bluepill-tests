@@ -29,6 +29,9 @@
 
 #define UID_WORDS 3
 
+// CRC-32 of the boot ROM of a 2514F062, measured on two boards.
+#define X2514_ROM_CRC 0xF95C9F8Bu
+
 struct readings {
   uint32_t cpuid;
   // PID3..PID0 packed into one word, PID3 in the top byte.
@@ -48,6 +51,8 @@ struct readings {
   bool uid_ok;
   // Reserved RCC_AHBENR bits that can be set. Only used to name a clone.
   uint32_t ahbenr_sticky;
+  // CRC-32 of the boot ROM, 0 if not readable. Only used to name a clone.
+  uint32_t boot_rom_crc;
 };
 
 enum result { PASS, FAIL, UNCLEAR };

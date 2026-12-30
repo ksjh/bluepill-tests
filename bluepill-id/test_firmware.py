@@ -32,8 +32,10 @@ def rom_with_crc(target):
     return rom.ljust(0x7E0, b"\0") + struct.pack("<IIIII", 128, 0, 0, 0, 0)
 
 
-def run(crc=0xF95C9F8B, unlocked=((0, 64), (96, 97)), mirror=False, bad=None):
-    """Returns the report. `unlocked` lists the RAM blocks in KiB."""
+def run(crc=0xF95C9F8B, unlocked=((0, 64), (96, 97)), mirror=False, bad=None,
+        waits=False):
+    """Returns the report. `unlocked` lists the RAM blocks in KiB. With `waits`, the
+    wait states of the flash have an effect."""
     uc = Uc(UC_ARCH_ARM, UC_MODE_THUMB | UC_MODE_MCLASS)
     uc.ctl_set_cpu_model(UC_CPU_ARM_CORTEX_M3)
     for base, size in ((FLASH, 0x20000), (0x1FFFF000, 0x1000), (RAM, 0x20000),
@@ -42,7 +44,8 @@ def run(crc=0xF95C9F8B, unlocked=((0, 64), (96, 97)), mirror=False, bad=None):
     image = open("bluepill-id.bin", "rb").read()
     uc.mem_write(FLASH, image)
     uc.mem_write(ROM, rom_with_crc(crc))
-    state = {"uart": "", "keys": [], "blocks": ((0, 32),), "hidden": False}
+    state = {"uart": "", "keys": [], "blocks": ((0, 32),), "hidden": False,
+             "cycles": 0}
 
     def exists(address):
         return any(a <= (address - RAM) / 1024 < b for a, b in state["blocks"])
@@ -66,6 +69,11 @@ def run(crc=0xF95C9F8B, unlocked=((0, 64), (96, 97)), mirror=False, bad=None):
         fixed = {0x40013800: 0x80, 0xE000ED00: 0x412FC230, 0xE0042000: 0x20030410}
         if address in fixed:
             uc.mem_write(address, struct.pack("<I", fixed[address]))
+        elif address == 0xE0001004:
+            # Read before and after 1024 reads. The first value does not matter.
+            acr = struct.unpack("<I", uc.mem_read(0x40022000, 4))[0]
+            state["cycles"] += 1024 * (8 + (acr & 7 if waits else 0))
+            uc.mem_write(address, struct.pack("<I", state["cycles"]))
         elif address == 0xE000E400:
             word = struct.unpack("<I", uc.mem_read(address, 4))[0]
             uc.mem_write(address, struct.pack("<I", word & 0xE0E0E0E0))
@@ -385,13 +393,15 @@ def check(name, report, *expected):
 
 if __name__ == "__main__":
     check("64 + 1 KiB", run()[0], "RAM size   32 KiB", "priorities 3 bits",
-          "unlocked, total 64 + 1 KiB, all words OK", "2514F062 variant?")
+          "unlocked, total 64 + 1 KiB, all words OK", "same boot ROM",
+          "flash wait +0 % time")
     check("no extra block", run(unlocked=((0, 64),))[0], "total 64 KiB, all words OK")
     check("nothing to unlock", run(unlocked=((0, 32),))[0], "hidden RAM not found")
     check("one bad bit", run(bad=RAM + 0xC004)[0], "TEST FAILED")
     check("mirrored RAM", run(mirror=True)[0], "TEST FAILED", "VERDICT: FAKE")
-    text, touched = run(crc=0x12345678)
-    check("other chip", text, "VERDICT: FAKE")
+    text, touched = run(crc=0x12345678, waits=True)
+    check("other chip", text, "VERDICT: FAKE", "2514F062 variant?",
+          "flash wait +25 % time")
     assert "hidden RAM" not in text and not touched, "must not be unlocked"
     test_hil()
     test_boot_code()

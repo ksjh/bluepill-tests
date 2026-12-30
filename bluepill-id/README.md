@@ -52,6 +52,10 @@ The report also shows:
 - **priorities:** how many interrupt priority bits the chip has. ST has 4. With 3
   bits, priorities 0 and 1 are the same level, so use 0, 2, 4 ... for code that
   must run on both.
+- **flash wait:** how much longer reading the flash takes with 2 wait states than with none.
+  ST's flash gets slower. +0 % means that the chip ignores this setting, like the 2514F062,
+  GD32, HK32 and CH32. According to published measurements, CS32, APM32 and MM32 do not
+  ignore it, so a higher value does not prove that the chip is genuine.
 - **hidden RAM:** only on a 2514F062, recognised by its boot ROM checksum. The
   hidden RAM is unlocked through undocumented registers, and every word of it is
   tested. The RAM size check above uses the size before unlocking.
@@ -230,6 +234,7 @@ confirmed.
   are not a C8/CB. The report then names them as a likely ST low-density part.
 - The hidden RAM test has run on one board. Every word was right, but nobody knows why the
   vendor locked this RAM.
+- "flash wait" has only run on simulated chips so far. It does not affect the verdict.
 - The HIL version has run on one test bench, its flash test on one board. The watchdog that
   ends a test that hangs has only been needed on simulated chips so far.
 
@@ -239,6 +244,9 @@ confirmed.
 `make test-firmware` runs the firmware on simulated chips and needs the Python
 package `unicorn`.
 
-RAM unlock sequence: github.com/Saco-de-patatas/2514F062-Template (Apache 2.0).
+RAM unlock sequence: github.com/Saco-de-patatas/2514F062-Template (Apache 2.0). Which
+clones ignore wait states: [measurements](https://www.blaatschaap.be/wait-a-microsecond-part-2/)
+by André of blaatschaap.be, who also found how to
+[recognise an APM32 or a CH32](https://www.blaatschaap.be/identifying-32f103-clones/).
 
 The code was written by Claude (Anthropic). License: GPL-3.0-or-later.

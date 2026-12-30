@@ -15,6 +15,7 @@
 // flash is fast enough for 100 MHz. See README.
 #include "clock.h"
 #include "flash_check.h"
+#include "flash_timing.h"
 #include "identify.h"
 
 #define REG32(address) (*(volatile uint32_t *)(address))
@@ -85,7 +86,6 @@
 #define NVIC_IPR0 REG32(0xE000E400u)
 
 // 2514F062 only, from github.com/Saco-de-patatas/2514F062-Template.
-#define X2514_ROM_CRC 0xF95C9F8Bu
 #define X2514_RCC_SYSCFG REG32(0x400210F0u)
 #define X2514_SYSCFG_LOCK REG32(0x40016C00u)
 #define X2514_KEY1 0xA8561D89u
@@ -260,6 +260,8 @@ static uint32_t find_sticky_ahbenr_bits(void) {
   return sticky;
 }
 
+static bool system_rom_crc(uint32_t *result);
+
 static void take_readings(struct readings *r) {
   uint32_t word;
 
@@ -285,6 +287,7 @@ static void take_readings(struct readings *r) {
 
   r->ram_kib = find_ram_kib();
   r->ahbenr_sticky = find_sticky_ahbenr_bits();
+  r->boot_rom_crc = system_rom_crc(&word) ? word : 0;
   r->has_dsp = find_dsp();
   r->has_fpu = find_fpu();
 }
@@ -508,6 +511,19 @@ static void put_factory_values(char separator) {
 }
 
 #ifndef HIL
+// How much longer the same reads take with 2 wait states than with none.
+static void put_wait_state_cost(void) {
+  const uint32_t fast = time_flash_reads(0);
+  const uint32_t slow = time_flash_reads(2);
+  if (fast == 0) {
+    put_text("not measured, no cycle counter\r\n");
+    return;
+  }
+  put_char('+');
+  put_dec(slow > fast ? (slow - fast) * 100u / fast : 0);
+  put_text(" % time with 2 wait states (ST: slower)\r\n");
+}
+
 static void put_result(enum result result) {
   static const char *const names[] = {
       [PASS] = "PASS    ", [FAIL] = "FAIL    ", [UNCLEAR] = "UNCLEAR "};
@@ -591,6 +607,9 @@ static void report(const struct readings *r, const struct checks *c,
   put_text("\r\ninfo    flash >64K ");
   put_text(probe_read(HIDDEN_FLASH_ADDRESS, &word) ? "readable\r\n"
                                                     : "not present\r\n");
+
+  put_text("info    flash wait ");
+  put_wait_state_cost();
 
   put_text("info    priorities ");
   put_dec(count_priority_bits());

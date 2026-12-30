@@ -11,17 +11,18 @@ CFLAGS  := -mcpu=cortex-m3 -mthumb -Os -g -std=c11 -Wall -Wextra \
            -DCOMMIT='"$(COMMIT)"'
 LDFLAGS := -nostdlib -T bluepill.ld -Wl,--gc-sections
 
-HEADERS := identify.h clock.h flash_check.h bluepill.ld commit.txt
+HEADERS := identify.h clock.h flash_check.h flash_timing.h bluepill.ld commit.txt
 
 all: $(NAME).elf $(NAME).bin $(NAME).hex $(NAME)-hil.elf $(NAME)-hil.bin
 
-$(NAME).elf: main.c identify.c $(HEADERS)
-	$(CROSS)gcc $(CFLAGS) $(LDFLAGS) main.c identify.c -lgcc -o $@
+$(NAME).elf: main.c identify.c flash_timing.c $(HEADERS)
+	$(CROSS)gcc $(CFLAGS) $(LDFLAGS) main.c identify.c flash_timing.c -lgcc -o $@
 	$(CROSS)size $@
 
 # For an automated test bench, see README.
-$(NAME)-hil.elf: main.c identify.c clock.c flash_check.c $(HEADERS)
-	$(CROSS)gcc $(CFLAGS) -DHIL $(LDFLAGS) main.c identify.c clock.c flash_check.c -lgcc -o $@
+$(NAME)-hil.elf: main.c identify.c clock.c flash_check.c flash_timing.c $(HEADERS)
+	$(CROSS)gcc $(CFLAGS) -DHIL $(LDFLAGS) main.c identify.c clock.c flash_check.c \
+	  flash_timing.c -lgcc -o $@
 	$(CROSS)size $@
 
 # Changes only when the commit changes, so that only then the files are rebuilt.

@@ -43,6 +43,9 @@ const char *clone_hint(const struct readings *r) {
       designer == ST_DESIGNER && r->flash_kib <= LOW_DENSITY_MAX_FLASH_KIB) {
     return "ST low-density part (C4/C6), not a C8/CB?";
   }
+  if (r->boot_rom_crc == X2514_ROM_CRC) {
+    return "Megahunt 2514F062, same boot ROM";
+  }
   if (r->ram_kib > GENUINE_RAM_KIB && uid_is_zero(r)) {
     return "extra RAM, UID zero: Megahunt 2514F062 variant?";
   }
