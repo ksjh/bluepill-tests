@@ -14,8 +14,8 @@ really on them.
 | bluepill-longrun, in [bluepill-speed](bluepill-speed/) | Does it run at one clock for days without errors? |
 | bluepill-flash, in [bluepill-speed](bluepill-speed/) | Does it read, erase and write its flash correctly at high clocks? |
 
-They were written to find out which chips and clocks are suitable for
-[zqclock](https://github.com/ksjh/zqclock), but do not depend on it.
+They were written to find out what is really on these boards, and which clocks the chips can
+stand.
 
 The code and the documentation were written with an AI (Claude by Anthropic), which is why
 it appears as the author of the commits. The measurements were made by ksjh on real boards.

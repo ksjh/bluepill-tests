@@ -33,7 +33,7 @@ This repository is public. Do not put these into files, commits or issues:
 
 - positions, serial logs or other private data,
 - series and single values with their times from the bench, such as temperatures and supply
-  voltages. They show when the lab is in use. They stay in the private `ksjh/zqclock-hil`.
+  voltages. They show when the lab is in use. They stay private.
 
 Statistics over a run are fine: minimum, mean, maximum, length, number of errors.
 

@@ -33,7 +33,7 @@
 #define GPIOC_CRH REG32(0x40011004u)
 #define GPIOC_BSRR REG32(0x40011010u)
 #ifdef HIL
-// USART2, the host port of zqclock.
+// USART2, used by the HIL version for its report.
 #define USART_ADDRESS 0x40004400u
 #define BAUD_RATE 9600u
 #else

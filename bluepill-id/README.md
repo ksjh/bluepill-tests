@@ -63,9 +63,9 @@ The report also shows:
 ## For an automated test bench (HIL)
 
 `bluepill-id-hil.bin` runs the same checks. It also measures the external clock and tests
-whether the flash is fast enough for 100 MHz. It is made for a test bench for [zqclock](https://github.com/ksjh/zqclock), whose host port and
-10 MHz clock it uses. It never erases or writes flash itself. Flashing it replaces only
-the first pages, so settings at the end of the flash stay as they are.
+whether the flash is fast enough for 100 MHz. It is made for boards that get an external 10 MHz
+clock instead of their crystal. It never erases or writes flash itself. Flashing it replaces
+only the first pages, so settings at the end of the flash stay as they are.
 
 - **Port:** PA2 (USART2 TX), 9600 baud, 8N1. PA3 is not used.
 - **Timing:** the first report starts about 2 s after the reset, or 6 s without a clock.
